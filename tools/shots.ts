@@ -39,7 +39,7 @@ console.log('state', JSON.stringify(await page.evaluate(() => (window as any).to
 await page.waitForTimeout(400)
 await page.screenshot({ path: `${out}/${tag}-3-built.jpg`, quality: 85, type: 'jpeg' })
 await page.locator('.btn.push').click()
-await page.waitForTimeout(900)
+await page.waitForTimeout(2500)
 await page.screenshot({ path: `${out}/${tag}-4-fall.jpg`, quality: 85, type: 'jpeg' })
 await page.waitForFunction(() => (window as any).topple.state().phase === 'result', undefined, { timeout: 60000 })
 await page.waitForTimeout(1500)

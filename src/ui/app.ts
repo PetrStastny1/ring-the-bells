@@ -8,7 +8,7 @@ import { detectLang, getLang, setLang, t, type Lang } from '../i18n/i18n.ts'
 import { load, store, type Save } from '../save.ts'
 import { icon } from './icons.ts'
 
-type Phase = 'title' | 'build' | 'toppling' | 'result'
+type Phase = 'title' | 'build' | 'toppling' | 'result' | 'replay'
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag)
@@ -43,7 +43,8 @@ export class App {
   private down: { x: number; y: number; anchor: number; moved: boolean } | null = null
   private result: Topple | null = null
   private clock = 0
-  private runStart = 0
+  /** Seconds into the fall, slowed down round the moments a toy goes off. */
+  private fallClock = 0
   private rung = new Set<number>()
   private clacks = 0
   private paused = false
@@ -293,8 +294,8 @@ export class App {
     if (this.phase !== 'build' || this.dominoes.length < 2) return
     sound.unlockAudio()
     this.result = topple(this.level, this.dominoes)
-    this.scene.play(this.result, this.dominoes)
-    this.runStart = this.clock
+    this.scene.play(this.result, this.dominoes, true)
+    this.fallClock = 0
     this.rung.clear()
     this.clacks = 0
     this.phase = 'toppling'
@@ -322,6 +323,7 @@ export class App {
       card.appendChild(el('h2', '', t('done')))
       card.appendChild(el('div', 'coin-pill gain', `${icon('coins', 22)}<span>${t('coins', { n: coins })}</span>`))
       const row = el('div', 'result-buttons')
+      row.appendChild(button('btn', icon('film', 24), t('replay'), () => this.replay()))
       row.appendChild(button('btn', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
       if (this.li < LEVELS.length - 1) row.appendChild(button('btn primary wide', `<span>${t('next')}</span>${icon('arrow-right', 24)}`, t('next'), () => this.start(this.li + 1)))
       else row.appendChild(button('btn primary wide', `${icon('house', 22)}<span>${t('comingSoon')}</span>`, t('menu'), () => this.showTitle()))
@@ -338,6 +340,18 @@ export class App {
     this.ui.appendChild(card)
   }
 
+  /** Plays the last fall again with the follow camera and the slow motion, then brings the card back. */
+  private replay(): void {
+    if (this.phase !== 'result' || !this.result) return
+    this.ui.querySelector('.result')?.classList.add('hidden')
+    this.scene.reset(this.dominoes)
+    this.scene.play(this.result, this.dominoes, true)
+    this.fallClock = 0
+    this.clacks = 0
+    this.rung.clear()
+    this.phase = 'replay'
+  }
+
   private closeResult(): void {
     this.ui.querySelector('.result')?.remove()
   }
@@ -352,8 +366,11 @@ export class App {
 
   private tick(dt: number): void {
     this.clock += dt
-    if (this.phase === 'toppling' && this.result) {
-      const ft = this.clock - this.runStart
+    if ((this.phase === 'toppling' || this.phase === 'replay') && this.result) {
+      const near = this.result.rings.some((r) => r.at > this.fallClock - 0.35 && r.at < this.fallClock + 0.12)
+      this.fallClock += dt * (near ? 0.35 : 1)
+      const ft = this.fallClock
+      this.scene.setFallTime(ft)
       // A clack for each domino as it lands (thinned out so a long row does not buzz).
       const landed = this.result.falls.filter((f) => Number.isFinite(f.start) && f.start + FALL_TIME * 0.9 <= ft).length
       while (this.clacks < landed) {
@@ -367,7 +384,13 @@ export class App {
           sound.bell(0, 1 + r.bell * 0.12)
         }
       }
-      if (ft > this.result.end + 0.9) this.finish()
+      if (ft > this.result.end + 1.1) {
+        this.scene.release()
+        if (this.phase === 'replay') {
+          this.phase = 'result'
+          this.ui.querySelector('.result')?.classList.remove('hidden')
+        } else this.finish()
+      }
     }
     this.tutorial()
     this.scene.render(dt)
@@ -416,9 +439,38 @@ export class App {
   private bindInput(): void {
     const canvas = this.scene.renderer.domElement
     canvas.style.touchAction = 'none'
+    const touches = new Map<number, { x: number; y: number }>()
+    let pinch = 0
+    const twoFinger = () => {
+      const [a, b] = [...touches.values()]
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }
+    }
+    let mid = { x: 0, y: 0, d: 0 }
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault()
+      this.scene.zoomBy(Math.exp(e.deltaY * 0.0012))
+    }, { passive: false })
     canvas.addEventListener('pointerdown', (e) => {
       sound.unlockAudio()
-      if (this.phase !== 'build' || this.paused) return
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      canvas.setPointerCapture(e.pointerId)
+      if (touches.size === 2 || e.button === 2) {
+        // A second finger (or the right mouse button) turns the view: drop the row the first finger began.
+        if (this.stroke && this.stroke.placed.length) {
+          this.dominoes.length = this.strokeStart
+          this.scene.sync(this.dominoes)
+          this.updateHud()
+        }
+        this.down = null
+        this.stroke = null
+        if (touches.size === 2) {
+          mid = twoFinger()
+          pinch = mid.d
+        }
+        return
+      }
+      if (touches.size > 1 || this.phase !== 'build' || this.paused) return
       const p = this.scene.pick(e.clientX, e.clientY)
       if (!p) return
       const anchor = anchorAt(this.dominoes, p)
@@ -426,12 +478,25 @@ export class App {
         this.nope(e.clientX, e.clientY)
         return
       }
-      canvas.setPointerCapture(e.pointerId)
       this.down = { x: e.clientX, y: e.clientY, anchor, moved: false }
       this.stroke = new Stroke(this.level, this.dominoes, anchor, this.strokes.length, () => this.level.bricks - (this.dominoes.length - 1))
       this.strokeStart = this.dominoes.length
     })
     canvas.addEventListener('pointermove', (e) => {
+      const prev = touches.get(e.pointerId)
+      if (prev) touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (touches.size === 2) {
+        const now = twoFinger()
+        this.scene.orbit(now.x - mid.x, now.y - mid.y)
+        if (pinch > 0 && now.d > 0) this.scene.zoomBy(pinch / now.d)
+        pinch = now.d
+        mid = now
+        return
+      }
+      if (prev && (e.buttons & 2) !== 0) {
+        this.scene.orbit(e.clientX - prev.x, e.clientY - prev.y)
+        return
+      }
       if (!this.down || !this.stroke) return
       if (Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 8) this.down.moved = true
       const p = this.scene.pick(e.clientX, e.clientY)
@@ -445,7 +510,9 @@ export class App {
       }
       if (!before && this.stroke.stopped) this.nope(e.clientX, e.clientY)
     })
-    const up = () => {
+    const up = (e: PointerEvent) => {
+      touches.delete(e.pointerId)
+      if (touches.size < 2) pinch = 0
       if (!this.down) return
       const placed = this.stroke?.placed.length ?? 0
       if (placed > 0) this.strokes.push(this.strokeStart)

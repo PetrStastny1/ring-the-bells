@@ -15,9 +15,11 @@ export interface Domino {
   stroke: number
 }
 
+/** A toy the chain must set off: a bell rings, a lamp lights, a windmill turns. */
 export interface Bell {
   x: number
   z: number
+  kind?: 'bell' | 'lamp' | 'mill'
 }
 
 /** A book or box on the table: an axis-aligned rectangle (centre, half sizes) with a height for drawing. */
@@ -28,6 +30,8 @@ export interface Block {
   hd: number
   h: number
   colour: string
+  /** How it is drawn: a toy house (default) or a pile of books. */
+  kind?: 'house' | 'books'
 }
 
 export interface Level {

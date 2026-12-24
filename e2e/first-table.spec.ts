@@ -3,7 +3,8 @@ import { SOLUTIONS } from '../src/game/logic/solutions.ts'
 
 type Hook = { state: () => { phase: string; placed: number; rung: number[] }; screen: (p: { x: number; z: number }) => { x: number; y: number } }
 
-test('the first table: draw the row, push, every bell rings and the win card shows', async ({ page }) => {
+test('the first table: draw the row, push, every toy goes off and the win card shows', async ({ page }) => {
+  test.setTimeout(240_000)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
@@ -26,7 +27,7 @@ test('the first table: draw the row, push, every bell rings and the win card sho
   const placed = await page.evaluate(() => (window as unknown as { topple: Hook }).topple.state().placed)
   expect(placed).toBeGreaterThan(5)
   await page.locator('.btn.push').click()
-  await page.waitForFunction(() => (window as unknown as { topple: Hook }).topple.state().phase === 'result', undefined, { timeout: 60_000 })
+  await page.waitForFunction(() => (window as unknown as { topple: Hook }).topple.state().phase === 'result', undefined, { timeout: 200_000 })
   await expect(page.locator('.result.win')).toBeVisible()
   expect(errors).toEqual([])
 })

@@ -26,8 +26,8 @@ export const LEVELS: Level[] = [
     hd: 4.12,
     start: { x: 0.0, z: 3.3, a: UP, stroke: -1 },
     bells: [
-      { x: -1.95, z: -1.2 },
-      { x: 1.95, z: -2.55 },
+      { x: -1.95, z: -1.2, kind: 'lamp' },
+      { x: 1.95, z: -2.55, kind: 'mill' },
     ],
     blocks: [{ x: 0.0, z: -1.95, hw: 0.68, hd: 0.41, h: 0.7, colour: '#2f6f8f' }],
     bricks: 22,
@@ -39,9 +39,9 @@ export const LEVELS: Level[] = [
     hd: 4.12,
     start: { x: -2.17, z: 3.38, a: UP, stroke: -1 },
     bells: [
-      { x: 2.17, z: 0.15 },
-      { x: -2.1, z: -1.2 },
-      { x: 0.45, z: -3.38 },
+      { x: 2.17, z: 0.15, kind: 'lamp' },
+      { x: -2.1, z: -1.2, kind: 'mill' },
+      { x: 0.45, z: -3.38, kind: 'bell' },
     ],
     blocks: [
       { x: -0.15, z: 0.9, hw: 1.27, hd: 0.56, h: 0.9, colour: '#9b3b3b' },
