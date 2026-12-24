@@ -83,6 +83,7 @@ export class App {
       state: () => ({ phase: this.phase, level: this.level.id, placed: this.dominoes.length - 1, rung: [...this.rung], paused: this.paused }),
       screen: (p: Vec) => this.scene.toScreen(p),
       advance: (dt: number) => this.tick(dt),
+      debugView: (r: number, y: number, p: number, b: number) => this.scene.debugView(r, y, p, b),
     }
   }
 

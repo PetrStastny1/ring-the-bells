@@ -193,8 +193,11 @@ export class TableScene {
     bg.mapping = EquirectangularReflectionMapping
     bg.colorSpace = SRGBColorSpace
     this.scene.background = bg
-    this.scene.backgroundRotation.y = -1.9
-    this.scene.environmentRotation.y = -1.9
+    // Turned so the garden window is behind the table (the light comes from it, like the sun below).
+    this.scene.backgroundRotation.y = 0
+    this.scene.environmentRotation.y = 0
+    // The photo is soft anyway: a little blur reads as depth of field and hides its pixels.
+    this.scene.backgroundBlurriness = 0.06
     const pmrem = new PMREMGenerator(this.renderer)
     new HDRLoader().load(roomHdr, (hdr) => {
       hdr.mapping = EquirectangularReflectionMapping
@@ -359,6 +362,16 @@ export class TableScene {
 
   private applyOrbit(): void {
     this.placeOrbit(this.baseDist * this.zoom, this.yaw, this.pitch)
+  }
+
+  /** Dev only: turn the room photo and set the view, for picking the best angle. */
+  debugView(roomYaw: number, yaw: number, pitch: number, blur: number): void {
+    this.scene.backgroundRotation.y = roomYaw
+    this.scene.environmentRotation.y = roomYaw
+    this.scene.backgroundBlurriness = blur
+    this.yaw = yaw
+    this.pitch = pitch
+    this.applyOrbit()
   }
 
   orbit(dx: number, dy: number): void {
