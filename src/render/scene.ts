@@ -1,20 +1,16 @@
-// The toy town on a table in three.js: oak, daylight, lacquered dominoes, wooden toys that come alive.
-// Reads the board and the worked-out fall, never changes them.
+// A real dining table in a real room (Poly Haven HDRI and oak, CC0): painted wooden dominoes, chrome desk bells,
+// books, soft window light and depth of field. Reads the board and the worked-out fall, never changes them.
 import {
   ACESFilmicToneMapping,
   AdditiveBlending,
-  BackSide,
-  BoxGeometry,
   CanvasTexture,
   CircleGeometry,
   Color,
-  ConeGeometry,
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
-  ExtrudeGeometry,
+  EquirectangularReflectionMapping,
   Group,
-  HemisphereLight,
   LatheGeometry,
   Mesh,
   MeshBasicMaterial,
@@ -25,14 +21,13 @@ import {
   Plane,
   PlaneGeometry,
   PMREMGenerator,
-  PointLight,
   Raycaster,
   RepeatWrapping,
   RingGeometry,
   Scene,
-  Shape,
   SphereGeometry,
   SRGBColorSpace,
+  TextureLoader,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -40,14 +35,24 @@ import {
   type Texture,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { H, type Bell, type Block, type Domino, type Level, type Vec } from '../game/logic/board.ts'
 import { tiltsAt, type Topple } from '../game/logic/topple.ts'
+import roomHdr from '../assets/room.hdr?url'
+import roomJpg from '../assets/room.jpg?url'
+import oakDiff from '../assets/oak_diff.jpg?url'
+import oakRough from '../assets/oak_rough.jpg?url'
+import oakNor from '../assets/oak_nor_gl.jpg?url'
 
 const THICK = 0.16
 const WIDE = 0.5
-/** Extra table around the play mat, where the rest of the town stands. */
-const RIM = 1.9
+/** The table runs this far past the play area on every side. */
+const RIM_X = 16
+const RIM_Z = 9
 
 function rng(seed: number): () => number {
   let s = seed >>> 0
@@ -57,201 +62,93 @@ function rng(seed: number): () => number {
   }
 }
 
-function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+/** A soft round shadow for under things that touch the table (the contact the shadow map is too coarse for). */
+function blobTexture(): Texture {
   const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  return [c, c.getContext('2d')!]
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 62)
+  grad.addColorStop(0, 'rgba(0,0,0,0.85)')
+  grad.addColorStop(0.5, 'rgba(0,0,0,0.35)')
+  grad.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  return new CanvasTexture(c)
 }
 
-function texture(c: HTMLCanvasElement, srgb = true): CanvasTexture {
+/** Page edges of a book block: fine horizontal lines. */
+function pagesTexture(): Texture {
+  const c = document.createElement('canvas')
+  c.width = 64
+  c.height = 256
+  const g = c.getContext('2d')!
+  g.fillStyle = '#ddd0b4'
+  g.fillRect(0, 0, 64, 256)
+  const r = rng(9)
+  for (let y = 0; y < 256; y += 2) {
+    g.fillStyle = `rgba(110,90,60,${0.05 + r() * 0.12})`
+    g.fillRect(0, y, 64, 1)
+  }
   const t = new CanvasTexture(c)
-  if (srgb) t.colorSpace = SRGBColorSpace
-  t.anisotropy = 8
+  t.colorSpace = SRGBColorSpace
   return t
 }
 
-/** Light oak planks with long grain; a matching roughness map. */
-function oak(): { map: Texture; rough: Texture } {
-  const W = 1024
-  const [c, g] = canvas(W, W)
-  const [rc, rg] = canvas(W, W)
-  const r = rng(11)
-  const planks = 4
-  const pw = W / planks
-  for (let p = 0; p < planks; p++) {
-    const tone = 0.9 + r() * 0.16
-    g.fillStyle = `rgb(${Math.round(196 * tone)},${Math.round(150 * tone)},${Math.round(104 * tone)})`
-    g.fillRect(p * pw, 0, pw, W)
-    rg.fillStyle = 'rgb(120,120,120)'
-    rg.fillRect(p * pw, 0, pw, W)
-    const phase = r() * 100
-    for (let i = 0; i < 90; i++) {
-      const x0 = p * pw + r() * pw
-      const dark = r() < 0.6
-      g.strokeStyle = dark ? `rgba(120,78,40,${0.08 + r() * 0.2})` : `rgba(240,206,160,${0.06 + r() * 0.12})`
-      g.lineWidth = 0.5 + r() * 2.2
-      rg.strokeStyle = dark ? 'rgba(190,190,190,0.25)' : 'rgba(70,70,70,0.2)'
-      rg.lineWidth = g.lineWidth
-      g.beginPath()
-      rg.beginPath()
-      for (let y = 0; y <= W; y += 16) {
-        const x = x0 + Math.sin(y / 160 + phase + i * 0.27) * 7 + Math.sin(y / 41 + i) * 1.4
-        if (y === 0) {
-          g.moveTo(x, y)
-          rg.moveTo(x, y)
-        } else {
-          g.lineTo(x, y)
-          rg.lineTo(x, y)
-        }
-      }
-      g.stroke()
-      rg.stroke()
-    }
-    g.fillStyle = 'rgba(80,48,20,0.55)'
-    g.fillRect(p * pw, 0, 2, W)
+/** A desk bell's dome. */
+function domeGeometry(): LatheGeometry {
+  const pts: Vector2[] = []
+  for (let i = 0; i <= 24; i++) {
+    const a = (i / 24) * (Math.PI / 2)
+    pts.push(new Vector2(Math.cos(a) * 0.36 + 0.0001, 0.06 + Math.sin(a) * 0.3))
   }
-  const map = texture(c)
-  const rough = texture(rc, false)
-  for (const t of [map, rough]) t.wrapS = t.wrapT = RepeatWrapping
-  return { map, rough }
+  pts.unshift(new Vector2(0.37, 0.04), new Vector2(0.36, 0.06))
+  return new LatheGeometry(pts, 48)
 }
 
-/** Linen felt for the play mat. */
-function felt(): Texture {
-  const [c, g] = canvas(512, 512)
-  g.fillStyle = '#e9dcc4'
-  g.fillRect(0, 0, 512, 512)
-  const r = rng(5)
-  for (let i = 0; i < 9000; i++) {
-    g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(120,90,50,0.07)'
-    g.fillRect(r() * 512, r() * 512, 1 + r() * 3, 1)
-  }
-  const t = texture(c)
-  t.wrapS = t.wrapT = RepeatWrapping
-  return t
-}
-
-/** The room behind the table, painted out of focus: warm wall, a bright window, shelves, a plant, a lamp. */
-function backdrop(): Texture {
-  const [c, g] = canvas(2048, 768)
-  const wall = g.createLinearGradient(0, 0, 0, 768)
-  wall.addColorStop(0, '#7d6a5a')
-  wall.addColorStop(0.55, '#a48a72')
-  wall.addColorStop(1, '#5b4636')
-  g.fillStyle = wall
-  g.fillRect(0, 0, 2048, 768)
-  g.filter = 'blur(26px)'
-  const win = g.createLinearGradient(0, 90, 0, 520)
-  win.addColorStop(0, '#fff4dc')
-  win.addColorStop(1, '#d8e6ee')
-  g.fillStyle = win
-  g.fillRect(760, 90, 520, 430)
-  g.fillStyle = 'rgba(110,84,60,0.85)'
-  g.fillRect(1012, 90, 22, 430)
-  g.fillRect(760, 296, 520, 18)
-  const r = rng(3)
-  for (const [x0, y0] of [
-    [120, 260],
-    [1500, 220],
-  ]) {
-    g.fillStyle = 'rgba(70,45,28,0.9)'
-    g.fillRect(x0, y0, 380, 16)
-    g.fillRect(x0, y0 + 170, 380, 16)
-    for (let k = 0; k < 2; k++) {
-      let x = x0 + 12
-      while (x < x0 + 360) {
-        const w = 16 + r() * 22
-        const h = 70 + r() * 70
-        g.fillStyle = ['#a4473b', '#36606f', '#c99a3d', '#5d7a4b', '#e7dcc8', '#7a4a6b'][Math.floor(r() * 6)]
-        g.fillRect(x, y0 + k * 170 - h, w, h)
-        x += w + 3
-      }
-    }
-  }
-  g.fillStyle = 'rgba(60,96,58,0.9)'
-  for (let i = 0; i < 14; i++) {
-    g.beginPath()
-    g.ellipse(640 + Math.sin(i) * 70, 470 - i * 16, 60, 22, i * 0.6, 0, Math.PI * 2)
-    g.fill()
-  }
-  const glow = g.createRadialGradient(1820, 470, 10, 1820, 470, 260)
-  glow.addColorStop(0, 'rgba(255,214,150,0.95)')
-  glow.addColorStop(1, 'rgba(255,214,150,0)')
-  g.fillStyle = glow
-  g.fillRect(1500, 160, 640, 620)
-  g.filter = 'none'
-  const t = texture(c)
-  t.wrapS = RepeatWrapping
-  return t
-}
-
-function bellGeometry(): LatheGeometry {
-  const pts = (
-    [
-      [0.3, 0.03],
-      [0.38, -0.02],
-      [0.4, 0.0],
-      [0.33, 0.06],
-      [0.25, 0.2],
-      [0.2, 0.36],
-      [0.16, 0.5],
-      [0.12, 0.58],
-      [0.08, 0.62],
-      [0.0, 0.63],
-    ] as [number, number][]
-  ).map(([x, y]) => new Vector2(x, y))
-  return new LatheGeometry(pts, 40)
-}
-
-/** Lacquered domino colours: a rainbow that runs along the row. */
-const HUES = ['#e8483b', '#f07a2c', '#f5b52a', '#9cc63b', '#3fae6a', '#2fa3a8', '#3a7bd5', '#6a5acd', '#b65bc7', '#e85a8e']
+/** Painted wooden dominoes: saturated but matte, like the real ones. */
+const PAINT = ['#d8402c', '#ec7a26', '#f1bf2e', '#57ad4a', '#2aa198', '#2f7dcc', '#7a4fbf', '#d9558f']
 
 interface Piece {
   pivot: Group
   body: Mesh
+  blob: Mesh
   born: number
 }
 
 interface Toy {
   group: Group
-  kind: 'bell' | 'lamp' | 'mill'
-  /** Scene seconds when it was set off, or -1. */
   on: number
   glow: Mesh
-  bell?: Mesh
-  blades?: Group
-  bulb?: MeshPhysicalMaterial
-  light?: PointLight
-  metal?: MeshPhysicalMaterial
+  dome: Mesh
+  metal: MeshPhysicalMaterial
 }
 
 interface Spark {
   mesh: Mesh
   v: Vector3
-  spin: Vector3
   life: number
-  heavy: boolean
 }
 
 export class TableScene {
   readonly renderer: WebGLRenderer
   private readonly scene = new Scene()
-  private readonly camera = new PerspectiveCamera(40, 1, 0.1, 120)
+  private readonly camera = new PerspectiveCamera(34, 1, 0.1, 200)
+  private readonly composer: EffectComposer
+  private readonly bokeh: BokehPass
   private readonly board = new Group()
   private readonly pieces: Piece[] = []
   private readonly toys: Toy[] = []
   private readonly sparks: Spark[] = []
-  private readonly lacquer: Material[] = []
+  private readonly paints: Material[] = []
   private readonly starter: Material
-  private readonly geo = new RoundedBoxGeometry(WIDE, H, THICK, 3, 0.04)
+  private readonly geo = new RoundedBoxGeometry(WIDE, H, THICK, 2, 0.025)
+  private readonly blobGeo = new PlaneGeometry(1, 1)
+  private readonly blobMat: MeshBasicMaterial
   private readonly ray = new Raycaster()
   private readonly plane = new Plane(new Vector3(0, 1, 0), 0)
-  private readonly wood = oak()
-  private readonly mat = felt()
-  private readonly paint: Record<string, MeshPhysicalMaterial> = {}
-  private readonly confettiGeo = new PlaneGeometry(0.1, 0.15)
-  private readonly sparkGeo = new SphereGeometry(0.035, 6, 4)
+  private readonly oak: { map: Texture; rough: Texture; nor: Texture }
+  private readonly pages = pagesTexture()
+  private readonly sparkGeo = new SphereGeometry(0.03, 6, 4)
   private level: Level | null = null
   private time = 0
   private fall: { result: Topple; dominoes: readonly Domino[] } | null = null
@@ -260,68 +157,85 @@ export class TableScene {
   private hintDots: Group | null = null
   private width = 1
   private height = 1
-  private yaw = -0.18
-  private pitch = 0.95
+  private yaw = -0.12
+  private pitch = 0.66
   private zoom = 1
-  private baseDist = 12
-  private readonly look = new Vector3(0, 0, 0.3)
+  private baseDist = 14
+  private readonly look = new Vector3(0, 0, 0.4)
   private readonly camPos = new Vector3()
   private readonly camAim = new Vector3()
   private follow = false
-  private readonly lowEnd: boolean
+  private focus = 14
 
   constructor(host: HTMLElement) {
-    this.lowEnd = Math.min(window.innerWidth, window.innerHeight) < 700
+    const phone = Math.min(window.innerWidth, window.innerHeight) < 700
     this.renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.lowEnd ? 2 : 1.75))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone ? 2 : 1.5))
     this.renderer.toneMapping = ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 0.95
+    this.renderer.toneMappingExposure = 0.9
     this.renderer.outputColorSpace = SRGBColorSpace
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = PCFShadowMap
     host.appendChild(this.renderer.domElement)
 
-    const pmrem = new PMREMGenerator(this.renderer)
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    this.scene.environmentIntensity = 0.55
-    this.scene.background = new Color('#5b4636')
+    const tex = new TextureLoader()
+    const load = (url: string, srgb: boolean) => {
+      const t = tex.load(url)
+      if (srgb) t.colorSpace = SRGBColorSpace
+      t.wrapS = t.wrapT = RepeatWrapping
+      t.anisotropy = this.renderer.capabilities.getMaxAnisotropy()
+      return t
+    }
+    this.oak = { map: load(oakDiff, true), rough: load(oakRough, false), nor: load(oakNor, false) }
 
-    // Soft daylight from the window side, a warm fill from the room.
-    const sun = new DirectionalLight('#fff1dc', 3.0)
-    sun.position.set(-6, 12, -5)
+    // The room: the photo behind, its light on everything.
+    const bg = tex.load(roomJpg)
+    bg.mapping = EquirectangularReflectionMapping
+    bg.colorSpace = SRGBColorSpace
+    this.scene.background = bg
+    this.scene.backgroundRotation.y = -1.9
+    this.scene.environmentRotation.y = -1.9
+    const pmrem = new PMREMGenerator(this.renderer)
+    new HDRLoader().load(roomHdr, (hdr) => {
+      hdr.mapping = EquirectangularReflectionMapping
+      this.scene.environment = pmrem.fromEquirectangular(hdr).texture
+      hdr.dispose()
+    })
+    this.scene.environmentIntensity = 0.85
+
+    // The window's daylight as one soft sun, for the shadows.
+    const sun = new DirectionalLight('#fff4e6', 1.9)
+    sun.position.set(-9, 13, -7)
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
     const sc = sun.shadow.camera
-    sc.left = -8
-    sc.right = 8
-    sc.top = 8
-    sc.bottom = -8
-    sc.near = 2
-    sc.far = 34
-    sun.shadow.radius = 3
-    sun.shadow.bias = -0.0003
-    sun.shadow.normalBias = 0.015
-    this.scene.add(sun, new HemisphereLight('#fff2e0', '#6b4a32', 0.75))
-    const fill = new DirectionalLight('#ffc98f', 0.6)
-    fill.position.set(8, 5, 9)
-    this.scene.add(fill)
+    sc.left = -12
+    sc.right = 12
+    sc.top = 12
+    sc.bottom = -12
+    sc.near = 4
+    sc.far = 40
+    sun.shadow.radius = 4
+    sun.shadow.bias = -0.0002
+    sun.shadow.normalBias = 0.012
+    this.scene.add(sun, this.board)
 
-    const room = new Mesh(new CylinderGeometry(26, 26, 16, 64, 1, true, Math.PI * 0.5, Math.PI * 1.25), new MeshBasicMaterial({ map: backdrop(), side: BackSide }))
-    room.position.y = 3
-    room.rotation.y = Math.PI * 0.12
-    const floor = new Mesh(new PlaneGeometry(90, 90), new MeshStandardMaterial({ color: '#4a3527', roughness: 0.9 }))
-    floor.rotation.x = -Math.PI / 2
-    floor.position.y = -5
-    this.scene.add(room, floor, this.board)
+    this.blobMat = new MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, opacity: 0.55, color: '#000000' })
+    const rand = rng(21)
+    for (const p of PAINT) {
+      for (let k = 0; k < 2; k++) {
+        // Two slightly different tins of each colour, so a row is not uniform.
+        const c = new Color(p).offsetHSL((rand() - 0.5) * 0.02, (rand() - 0.5) * 0.06, (rand() - 0.5) * 0.04)
+        this.paints.push(new MeshPhysicalMaterial({ color: c, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35, sheen: 0.15 }))
+      }
+    }
+    this.starter = new MeshPhysicalMaterial({ color: '#f4efe6', roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.2 })
 
-    for (const h of HUES) this.lacquer.push(new MeshPhysicalMaterial({ color: h, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.12 }))
-    this.starter = new MeshPhysicalMaterial({ color: '#fbf6ec', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08, emissive: '#ffcf6e', emissiveIntensity: 0.12 })
-  }
-
-  private painted(colour: string, rough = 0.5): MeshPhysicalMaterial {
-    const key = `${colour}/${rough}`
-    this.paint[key] ??= new MeshPhysicalMaterial({ color: colour, roughness: rough, clearcoat: 0.5, clearcoatRoughness: 0.3 })
-    return this.paint[key]
+    this.composer = new EffectComposer(this.renderer)
+    this.composer.addPass(new RenderPass(this.scene, this.camera))
+    this.bokeh = new BokehPass(this.scene, this.camera, { focus: 14, aperture: 0.0016, maxblur: 0.008 })
+    this.composer.addPass(this.bokeh)
+    this.composer.addPass(new OutputPass())
   }
 
   setLevel(level: Level): void {
@@ -333,206 +247,92 @@ export class TableScene {
     this.toys.length = 0
     this.hintDots = null
     const { hw, hd } = level
-    const tw = hw + RIM
-    const td = hd + RIM
-    this.wood.map.repeat.set(tw / 3.2, td / 3.2)
-    this.wood.rough.repeat.copy(this.wood.map.repeat)
-    const top = new Mesh(new RoundedBoxGeometry(tw * 2, 0.5, td * 2, 3, 0.12), new MeshPhysicalMaterial({ map: this.wood.map, roughnessMap: this.wood.rough, roughness: 0.55, clearcoat: 0.45, clearcoatRoughness: 0.25 }))
-    top.position.y = -0.25
+    const tw = hw + RIM_X
+    const td = hd + RIM_Z
+    // About 40 cm of oak per texture repeat (a domino is about 5 cm tall).
+    for (const t of [this.oak.map, this.oak.rough, this.oak.nor]) t.repeat.set((tw * 2) / 8, (td * 2) / 8)
+    const top = new Mesh(
+      new RoundedBoxGeometry(tw * 2, 0.9, td * 2, 4, 0.18),
+      new MeshPhysicalMaterial({ map: this.oak.map, roughnessMap: this.oak.rough, normalMap: this.oak.nor, normalScale: new Vector2(0.6, 0.6), roughness: 0.9, clearcoat: 0.25, clearcoatRoughness: 0.35 }),
+    )
+    top.position.y = -0.45
     top.receiveShadow = true
     this.board.add(top)
-    // The play mat: the part of the table where dominoes may stand, edged with a red ribbon.
-    this.mat.repeat.set(hw / 2, hd / 2)
-    const mat = new Mesh(new RoundedBoxGeometry(hw * 2, 0.03, hd * 2, 2, 0.012), new MeshStandardMaterial({ map: this.mat, color: '#cdb994', roughness: 0.95 }))
-    mat.receiveShadow = true
-    this.board.add(mat)
-    const ribbon = new MeshStandardMaterial({ color: '#b5413a', roughness: 0.7 })
-    for (const [w, d, x, z] of [
-      [hw * 2, 0.06, 0, -hd],
-      [hw * 2, 0.06, 0, hd],
-      [0.06, hd * 2, -hw, 0],
-      [0.06, hd * 2, hw, 0],
-    ]) {
-      const b = new Mesh(new BoxGeometry(w, 0.035, d), ribbon)
-      b.position.set(x, 0.006, z)
-      this.board.add(b)
-    }
-    this.decorate(level)
-    for (const b of level.blocks) this.board.add(b.kind === 'books' ? this.books(b) : this.house(b, b.colour))
-    level.bells.forEach((b) => this.toy(b))
-    this.startRing = new Mesh(new RingGeometry(0.36, 0.5, 48), new MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0.5, blending: AdditiveBlending, depthWrite: false }))
+    for (const b of level.blocks) this.board.add(this.books(b))
+    level.bells.forEach((b) => this.bell(b))
+    this.startRing = new Mesh(new RingGeometry(0.34, 0.42, 48), new MeshBasicMaterial({ color: '#fff1cf', transparent: true, opacity: 0.5, blending: AdditiveBlending, depthWrite: false }))
     this.startRing.rotation.x = -Math.PI / 2
-    this.startRing.position.set(level.start.x, 0.03, level.start.z)
+    this.startRing.position.set(level.start.x, 0.01, level.start.z)
     this.board.add(this.startRing)
     this.frame()
   }
 
-  /** Houses and trees round the mat, the same every time for a level. */
-  private decorate(level: Level): void {
-    const r = rng(level.id * 97 + 13)
-    const { hw, hd } = level
-    const colours = ['#d9574a', '#e8b04a', '#5b9bd5', '#7fb069', '#e9e2d0', '#c97b9b']
-    const spots: Vec[] = []
-    for (let x = -hw - 1; x <= hw + 1; x += 1.25) spots.push({ x, z: -hd - 1.05 })
-    for (let z = -hd + 0.4; z <= hd - 0.4; z += 1.35) {
-      spots.push({ x: -hw - 1.05, z })
-      spots.push({ x: hw + 1.05, z })
-    }
-    for (let x = -hw - 0.6; x <= hw + 0.6; x += 1.6) spots.push({ x, z: hd + 1.0 })
-    for (const s of spots) {
-      const g = r() < 0.5 ? this.house({ x: s.x, z: s.z, hw: 0.32 + r() * 0.12, hd: 0.3 + r() * 0.1, h: 0.55 + r() * 0.45, colour: '' }, colours[Math.floor(r() * colours.length)]) : this.tree(s.x, s.z, 0.6 + r() * 0.5)
-      g.rotation.y = (r() - 0.5) * 0.5
-      this.board.add(g)
-    }
+  private blob(x: number, z: number, w: number, d: number, opacity = 0.55): Mesh {
+    const m = new Mesh(this.blobGeo, this.blobMat.clone())
+    ;(m.material as MeshBasicMaterial).opacity = opacity
+    m.rotation.x = -Math.PI / 2
+    m.scale.set(w, d, 1)
+    m.position.set(x, 0.004, z)
+    return m
   }
 
-  /** A wooden toy house: painted walls, a pitched roof, a door and windows. */
-  private house(b: Block, colour: string): Group {
+  /** A pile of two hardback books, cloth covers and cream page edges. */
+  private books(b: Block): Group {
     const g = new Group()
-    const wallH = b.h * 0.62
-    const body = new Mesh(new RoundedBoxGeometry(b.hw * 2, wallH, b.hd * 2, 2, 0.03), this.painted(colour || '#e9e2d0', 0.45))
-    body.position.y = wallH / 2
-    const roofShape = new Shape()
-    roofShape.moveTo(-b.hw - 0.06, 0)
-    roofShape.lineTo(0, b.h * 0.42)
-    roofShape.lineTo(b.hw + 0.06, 0)
-    roofShape.closePath()
-    const roof = new Mesh(new ExtrudeGeometry(roofShape, { depth: b.hd * 2 + 0.1, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1 }), this.painted('#8a3b2e', 0.5))
-    roof.position.set(0, wallH, -b.hd - 0.05)
-    const door = new Mesh(new BoxGeometry(Math.min(0.16, b.hw * 0.5), wallH * 0.5, 0.02), this.painted('#3b2a20', 0.6))
-    door.position.set(0, wallH * 0.25, b.hd + 0.005)
-    const winMat = this.painted('#fff1c9', 0.3)
-    for (const sx of [-1, 1]) {
-      const w = new Mesh(new BoxGeometry(0.1, 0.1, 0.02), winMat)
-      w.position.set(sx * b.hw * 0.55, wallH * 0.65, b.hd + 0.005)
-      g.add(w)
-    }
-    for (const m of [body, roof]) {
+    const pages = new MeshStandardMaterial({ map: this.pages, roughness: 0.85 })
+    const cover = new MeshPhysicalMaterial({ color: b.colour, roughness: 0.75, sheen: 0.6, sheenRoughness: 0.6, sheenColor: new Color(b.colour).offsetHSL(0, 0, 0.2) })
+    const cover2 = new MeshPhysicalMaterial({ color: new Color(b.colour).offsetHSL(0.45, -0.15, 0.08), roughness: 0.75, sheen: 0.6 })
+    const h1 = b.h * 0.5
+    const lower = new Mesh(new RoundedBoxGeometry(b.hw * 2, h1, b.hd * 2, 2, 0.04), [pages, cover, cover, cover, pages, pages])
+    lower.position.y = h1 / 2
+    const upper = new Mesh(new RoundedBoxGeometry(b.hw * 1.75, h1 * 0.8, b.hd * 1.8, 2, 0.04), [pages, cover2, cover2, cover2, pages, pages])
+    upper.position.y = h1 + (h1 * 0.8) / 2
+    upper.rotation.y = 0.12
+    for (const m of [lower, upper]) {
       m.castShadow = true
       m.receiveShadow = true
     }
-    g.add(body, roof, door)
+    g.add(this.blob(0, 0, b.hw * 2.4, b.hd * 2.4, 0.5), lower, upper)
     g.position.set(b.x, 0, b.z)
     return g
   }
 
-  private tree(x: number, z: number, s: number): Group {
-    const g = new Group()
-    const trunk = new Mesh(new CylinderGeometry(0.05 * s, 0.07 * s, 0.4 * s, 10), this.painted('#7a5230', 0.7))
-    trunk.position.y = 0.2 * s
-    const crown = new Mesh(new SphereGeometry(0.32 * s, 20, 14), this.painted('#5f9e4f', 0.55))
-    crown.position.y = 0.62 * s
-    crown.scale.y = 1.15
-    trunk.castShadow = crown.castShadow = true
-    g.add(trunk, crown)
-    g.position.set(x, 0, z)
-    return g
-  }
-
-  private books(b: Block): Group {
-    const g = new Group()
-    const cover = this.painted(b.colour, 0.55)
-    const pages = this.painted('#efe4cc', 0.9)
-    const lower = new Mesh(new RoundedBoxGeometry(b.hw * 2, b.h * 0.55, b.hd * 2, 2, 0.03), [pages, cover, cover, cover, pages, pages])
-    lower.position.y = b.h * 0.275
-    lower.castShadow = true
-    g.add(lower)
-    g.position.set(b.x, 0, b.z)
-    return g
-  }
-
-  /** The toys the chain sets off. */
-  private toy(b: Bell): void {
-    const kind = b.kind ?? 'bell'
+  /** A chrome desk bell on a black stand, with a soft halo while it waits. */
+  private bell(b: Bell): void {
     const group = new Group()
     group.position.set(b.x, 0, b.z)
-    group.scale.setScalar(1.15)
-    const glow = new Mesh(new RingGeometry(0.44, 0.58, 48), new MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0.35, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }))
+    const glow = new Mesh(new RingGeometry(0.5, 0.56, 64), new MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.4, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }))
     glow.rotation.x = -Math.PI / 2
-    glow.position.y = 0.035
-    const base = new Mesh(new CylinderGeometry(0.5, 0.54, 0.08, 40), this.painted('#6b4428', 0.5))
-    base.position.y = 0.04
-    base.castShadow = true
-    base.receiveShadow = true
-    group.add(glow, base)
-    const toy: Toy = { group, kind, on: -1, glow }
-    if (kind === 'bell') {
-      const woodMat = this.painted('#8a5a34', 0.5)
-      for (const sx of [-1, 1]) {
-        const post = new Mesh(new BoxGeometry(0.08, 1.15, 0.08), woodMat)
-        post.position.set(sx * 0.46, 0.62, 0)
-        post.castShadow = true
-        group.add(post)
-      }
-      const bar = new Mesh(new BoxGeometry(1.06, 0.09, 0.09), woodMat)
-      bar.position.y = 1.18
-      bar.castShadow = true
-      const metal = new MeshPhysicalMaterial({ color: '#f0bf55', metalness: 0.9, roughness: 0.18, clearcoat: 0.6, emissive: '#ffb347', emissiveIntensity: 0.05, side: DoubleSide })
-      const bell = new Mesh(bellGeometry(), metal)
-      bell.scale.setScalar(1.05)
-      bell.position.y = 0.42
-      bell.castShadow = true
-      group.add(bar, bell)
-      toy.bell = bell
-      toy.metal = metal
-    } else if (kind === 'lamp') {
-      const iron = this.painted('#2f3b45', 0.4)
-      const pole = new Mesh(new CylinderGeometry(0.045, 0.06, 1.5, 14), iron)
-      pole.position.y = 0.8
-      pole.castShadow = true
-      const cap = new Mesh(new ConeGeometry(0.26, 0.2, 24), iron)
-      cap.position.y = 1.72
-      cap.castShadow = true
-      const bulb = new MeshPhysicalMaterial({ color: '#fff6dd', roughness: 0.15, emissive: '#ffcc66', emissiveIntensity: 0.05 })
-      const globe = new Mesh(new SphereGeometry(0.17, 24, 16), bulb)
-      globe.position.y = 1.55
-      const light = new PointLight('#ffc46b', 0, 5, 1.6)
-      light.position.y = 1.5
-      group.add(pole, cap, globe, light)
-      toy.bulb = bulb
-      toy.light = light
-    } else {
-      const tower = new Mesh(new CylinderGeometry(0.22, 0.36, 1.3, 8), this.painted('#efe6d6', 0.5))
-      tower.position.y = 0.73
-      tower.castShadow = true
-      const cap = new Mesh(new ConeGeometry(0.3, 0.38, 8), this.painted('#a8473b', 0.5))
-      cap.position.y = 1.57
-      cap.castShadow = true
-      const blades = new Group()
-      blades.position.set(0, 1.3, 0.3)
-      const sail = this.painted('#f5efe2', 0.6)
-      const arm = this.painted('#7a5230', 0.6)
-      for (let k = 0; k < 4; k++) {
-        const b2 = new Group()
-        b2.rotation.z = (k * Math.PI) / 2
-        const rod = new Mesh(new BoxGeometry(0.04, 0.85, 0.03), arm)
-        rod.position.y = 0.42
-        const cloth = new Mesh(new BoxGeometry(0.2, 0.62, 0.012), sail)
-        cloth.position.set(0.1, 0.5, 0)
-        rod.castShadow = cloth.castShadow = true
-        b2.add(rod, cloth)
-        blades.add(b2)
-      }
-      group.add(tower, cap, blades)
-      toy.blades = blades
-    }
+    glow.position.y = 0.006
+    const stand = new Mesh(new CylinderGeometry(0.42, 0.45, 0.07, 48), new MeshPhysicalMaterial({ color: '#3a2417', roughness: 0.3, clearcoat: 1 }))
+    stand.position.y = 0.035
+    const metal = new MeshPhysicalMaterial({ color: '#e8c47a', metalness: 1, roughness: 0.18, emissive: '#ffd58a', emissiveIntensity: 0 })
+    const dome = new Mesh(domeGeometry(), metal)
+    dome.position.y = 0.05
+    const stem = new Mesh(new CylinderGeometry(0.025, 0.025, 0.12, 12), metal)
+    stem.position.y = 0.46
+    const knob = new Mesh(new SphereGeometry(0.06, 20, 12), metal)
+    knob.position.y = 0.53
+    knob.scale.y = 0.7
+    for (const m of [stand, dome, stem, knob]) m.castShadow = true
+    stand.receiveShadow = true
+    group.add(this.blob(0, 0, 1.15, 1.15, 0.6), glow, stand, dome, stem, knob)
     this.board.add(group)
-    this.toys.push(toy)
+    this.toys.push({ group, on: -1, glow, dome, metal })
   }
 
-  /** The default building view, fitted to the screen. */
   private frame(): void {
     if (!this.level) return
     const { hw, hd } = this.level
     const aspect = this.width / this.height
     this.camera.aspect = aspect
-    this.camera.fov = aspect < 1 ? 44 : 36
-    const corners = [new Vector3(-hw, 0, -hd), new Vector3(hw, 0, -hd), new Vector3(-hw, 0, hd), new Vector3(hw, 0, hd), new Vector3(-hw, 1.2, -hd), new Vector3(hw, 1.2, -hd)]
-    let d = 5
-    const top = aspect < 1 ? 0.74 : 0.8
-    const bottom = aspect < 1 ? -0.72 : -0.8
-    for (let i = 0; i < 260; i++) {
-      this.placeOrbit(d, -0.18, 0.95)
+    this.camera.fov = aspect < 1 ? 42 : 32
+    const corners = [new Vector3(-hw, 0, -hd), new Vector3(hw, 0, -hd), new Vector3(-hw, 0, hd), new Vector3(hw, 0, hd), new Vector3(-hw, 0.8, -hd), new Vector3(hw, 0.8, -hd)]
+    let d = 6
+    const top = aspect < 1 ? 0.72 : 0.8
+    const bottom = aspect < 1 ? -0.7 : -0.8
+    for (let i = 0; i < 300; i++) {
+      this.placeOrbit(d, -0.12, 0.66)
       const fits = corners.every((c) => {
         const p = c.clone().project(this.camera)
         return Math.abs(p.x) < 0.96 && p.y < top && p.y > bottom
@@ -541,8 +341,8 @@ export class TableScene {
       d += 0.12
     }
     this.baseDist = d
-    this.yaw = -0.18
-    this.pitch = 0.95
+    this.yaw = -0.12
+    this.pitch = 0.66
     this.zoom = 1
     this.applyOrbit()
     this.camPos.copy(this.camera.position)
@@ -554,24 +354,23 @@ export class TableScene {
     this.camera.lookAt(this.look)
     this.camera.updateProjectionMatrix()
     this.camera.updateMatrixWorld()
+    this.focus = d
   }
 
   private applyOrbit(): void {
     this.placeOrbit(this.baseDist * this.zoom, this.yaw, this.pitch)
   }
 
-  /** Two-finger drag or right mouse: turn and tilt the view. */
   orbit(dx: number, dy: number): void {
     if (this.follow) return
     this.yaw -= dx * 0.006
-    this.pitch = Math.max(0.42, Math.min(1.35, this.pitch + dy * 0.004))
+    this.pitch = Math.max(0.3, Math.min(1.32, this.pitch + dy * 0.004))
     this.applyOrbit()
   }
 
-  /** Pinch or wheel: closer or further. */
   zoomBy(f: number): void {
     if (this.follow) return
-    this.zoom = Math.max(0.55, Math.min(1.25, this.zoom * f))
+    this.zoom = Math.max(0.45, Math.min(1.25, this.zoom * f))
     this.applyOrbit()
   }
 
@@ -581,6 +380,7 @@ export class TableScene {
     this.renderer.setSize(w, h, false)
     this.renderer.domElement.style.width = `${w}px`
     this.renderer.domElement.style.height = `${h}px`
+    this.composer.setSize(w, h)
     this.frame()
   }
 
@@ -598,16 +398,20 @@ export class TableScene {
   }
 
   sync(dominoes: readonly Domino[]): void {
-    while (this.pieces.length > dominoes.length) this.board.remove(this.pieces.pop()!.pivot)
+    while (this.pieces.length > dominoes.length) {
+      const p = this.pieces.pop()!
+      this.board.remove(p.pivot, p.blob)
+    }
     for (let i = this.pieces.length; i < dominoes.length; i++) {
-      const body = new Mesh(this.geo, i === 0 ? this.starter : this.lacquer[Math.floor((i - 1) / 2) % this.lacquer.length])
+      const body = new Mesh(this.geo, i === 0 ? this.starter : this.paints[Math.floor((i - 1) / 3) % this.paints.length])
       body.castShadow = true
       body.receiveShadow = true
       body.position.set(0, H / 2, -THICK / 2)
       const pivot = new Group()
       pivot.add(body)
-      this.board.add(pivot)
-      this.pieces.push({ pivot, body, born: this.time })
+      const blob = this.blob(0, 0, 0.62, 0.3, 0.6)
+      this.board.add(pivot, blob)
+      this.pieces.push({ pivot, body, blob, born: this.time })
     }
     dominoes.forEach((d, i) => this.place(this.pieces[i], d, d.a, 0))
   }
@@ -615,11 +419,16 @@ export class TableScene {
   private place(p: Piece, d: Domino, a: number, tilt: number): void {
     const fx = Math.cos(a)
     const fz = Math.sin(a)
-    p.pivot.position.set(d.x + (fx * THICK) / 2, 0.015, d.z + (fz * THICK) / 2)
+    p.pivot.position.set(d.x + (fx * THICK) / 2, 0, d.z + (fz * THICK) / 2)
     p.pivot.rotation.set(tilt, Math.atan2(fx, fz), 0, 'YXZ')
+    // The contact shadow follows the domino as it lies down.
+    const s = Math.sin(tilt)
+    p.blob.position.set(d.x + fx * (H / 2) * s, 0.004, d.z + fz * (H / 2) * s)
+    p.blob.rotation.set(-Math.PI / 2, 0, -Math.atan2(fz, fx) + Math.PI / 2)
+    p.blob.scale.set(0.66, 0.3 + H * s * 0.95, 1)
+    ;(p.blob.material as MeshBasicMaterial).opacity = 0.6 - 0.25 * s
   }
 
-  /** Starts showing a worked-out fall; the app drives its clock with setFallTime. */
   play(result: Topple, dominoes: readonly Domino[], cinematic: boolean): void {
     this.fall = { result, dominoes }
     this.fallTime = 0
@@ -633,7 +442,6 @@ export class TableScene {
     this.fallTime = t
   }
 
-  /** Ends the follow shot and returns to the building view. */
   release(): void {
     this.follow = false
     this.applyOrbit()
@@ -650,23 +458,20 @@ export class TableScene {
     const t = this.toys[index]
     if (!t) return
     t.on = this.time
-    const at = t.group.position.clone().add(new Vector3(0, t.kind === 'lamp' ? 1.5 : 0.8, 0))
-    for (let i = 0; i < 16; i++) this.spark(at, '#ffd27a', false)
+    const at = t.group.position.clone().add(new Vector3(0, 0.5, 0))
+    for (let i = 0; i < 12; i++) this.spark(at)
   }
 
   celebrate(): void {
-    if (!this.level) return
-    for (let i = 0; i < 110; i++) {
-      this.spark(new Vector3((Math.random() - 0.5) * this.level.hw * 2.2, 4 + Math.random() * 2.5, (Math.random() - 0.5) * this.level.hd * 2), HUES[i % HUES.length], true)
-    }
+    // A real table gets no confetti: every bell glints once more instead.
+    for (const t of this.toys) t.on = this.time - 0.05
   }
 
-  private spark(at: Vector3, colour: string, heavy: boolean): void {
-    const mesh = new Mesh(heavy ? this.confettiGeo : this.sparkGeo, new MeshBasicMaterial({ color: colour, side: DoubleSide, transparent: true, blending: heavy ? undefined : AdditiveBlending }))
+  private spark(at: Vector3): void {
+    const mesh = new Mesh(this.sparkGeo, new MeshBasicMaterial({ color: '#fff0c8', transparent: true, blending: AdditiveBlending }))
     mesh.position.copy(at)
     this.scene.add(mesh)
-    const v = heavy ? new Vector3((Math.random() - 0.5) * 1.2, -0.6 - Math.random(), (Math.random() - 0.5) * 1.2) : new Vector3((Math.random() - 0.5) * 3, 1.4 + Math.random() * 2, (Math.random() - 0.5) * 3)
-    this.sparks.push({ mesh, v, spin: new Vector3(Math.random() * 8, Math.random() * 8, Math.random() * 8), life: heavy ? 3.4 : 0.8, heavy })
+    this.sparks.push({ mesh, v: new Vector3((Math.random() - 0.5) * 2.4, 1 + Math.random() * 1.6, (Math.random() - 0.5) * 2.4), life: 0.6 })
   }
 
   showHint(path: Vec[] | null): void {
@@ -674,16 +479,16 @@ export class TableScene {
     this.hintDots = null
     if (!path) return
     const g = new Group()
-    const mat = new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, depthWrite: false })
-    const dot = new CircleGeometry(0.06, 16)
+    const mat = new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7, depthWrite: false })
+    const dot = new CircleGeometry(0.05, 16)
     for (let i = 1; i < path.length; i++) {
       const a = path[i - 1]
       const b = path[i]
-      const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.26)
+      const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.24)
       for (let k = 0; k < n; k++) {
         const m = new Mesh(dot, mat)
         m.rotation.x = -Math.PI / 2
-        m.position.set(a.x + ((b.x - a.x) * k) / n, 0.035, a.z + ((b.z - a.z) * k) / n)
+        m.position.set(a.x + ((b.x - a.x) * k) / n, 0.008, a.z + ((b.z - a.z) * k) / n)
         g.add(m)
       }
     }
@@ -691,7 +496,7 @@ export class TableScene {
     this.board.add(g)
   }
 
-  /** The follow shot: low behind the front of the falling row, looking along it. */
+  /** The follow shot: low, a little to the side of the falling front, looking along the row. */
   private followShot(dt: number, tilts: number[]): void {
     if (!this.fall) return
     const { result, dominoes } = this.fall
@@ -711,24 +516,25 @@ export class TableScene {
       n += w
     })
     if (n === 0) return
-    const front = new Vector3(sx / n, 0.3, sz / n)
+    const front = new Vector3(sx / n, 0.35, sz / n)
     const dir = new Vector3(dx, 0, dz).normalize()
     const side = new Vector3(-dir.z, 0, dir.x)
     const tall = this.width < this.height
-    const want = front.clone().addScaledVector(dir, tall ? -4.4 : -3.4).addScaledVector(side, tall ? 1.3 : 1.6).add(new Vector3(0, tall ? 1.8 : 1.35, 0))
-    this.camPos.lerp(want, 1 - Math.exp(-dt * 2.6))
-    this.camAim.lerp(front.clone().addScaledVector(dir, 1.6), 1 - Math.exp(-dt * 4))
+    const want = front.clone().addScaledVector(dir, tall ? -6.2 : -4.6).addScaledVector(side, tall ? 1.8 : 2.2).add(new Vector3(0, tall ? 2.3 : 1.5, 0))
+    this.camPos.lerp(want, 1 - Math.exp(-dt * 2.4))
+    this.camAim.lerp(front.clone().addScaledVector(dir, 1.4), 1 - Math.exp(-dt * 4))
     this.camera.position.copy(this.camPos)
     this.camera.lookAt(this.camAim)
     this.camera.updateMatrixWorld()
+    this.focus = this.camPos.distanceTo(front)
   }
 
   render(dt: number): void {
     this.time += dt
     const t = this.time
     for (const p of this.pieces) {
-      const age = (t - p.born) / 0.16
-      p.body.scale.setScalar(age >= 1 ? 1 : 0.6 + (0.4 * Math.sin(Math.min(1, age) * Math.PI * 0.75)) / Math.sin(Math.PI * 0.75))
+      const age = (t - p.born) / 0.14
+      p.body.scale.setScalar(age >= 1 ? 1 : 0.7 + 0.3 * Math.min(1, age))
     }
     if (this.fall) {
       const { result, dominoes } = this.fall
@@ -742,46 +548,35 @@ export class TableScene {
     for (const toy of this.toys) {
       const glowMat = toy.glow.material as MeshBasicMaterial
       if (toy.on < 0) {
-        toy.glow.scale.setScalar(1 + 0.06 * Math.sin(t * 3.2 + 1))
-        glowMat.opacity = this.fall ? 0.1 : 0.32 + 0.18 * Math.sin(t * 3.2 + 1)
-        if (toy.bell) toy.bell.rotation.z = 0
-        if (toy.light) toy.light.intensity = 0
-        if (toy.bulb) toy.bulb.emissiveIntensity = 0.05
-        if (toy.blades) toy.blades.rotation.z += dt * 0.05
+        toy.glow.scale.setScalar(1 + 0.05 * Math.sin(t * 3 + 1))
+        glowMat.opacity = this.fall ? 0.08 : 0.28 + 0.16 * Math.sin(t * 3 + 1)
+        toy.dome.rotation.z = 0
+        toy.metal.emissiveIntensity = 0
         continue
       }
       const age = t - toy.on
-      toy.glow.scale.setScalar(1 + Math.min(age, 1.2) * 2.6)
-      glowMat.opacity = Math.max(0, 0.8 - age * 0.8)
-      if (toy.bell && toy.metal) {
-        toy.bell.rotation.z = Math.sin(age * 20) * 0.38 * Math.exp(-age * 1.8)
-        toy.metal.emissiveIntensity = 0.2 + 0.8 * Math.exp(-age * 2.5)
-      }
-      if (toy.light && toy.bulb) {
-        const on = Math.min(1, age * 4)
-        toy.light.intensity = 3.2 * on
-        toy.bulb.emissiveIntensity = 2.4 * on
-      }
-      if (toy.blades) toy.blades.rotation.z += dt * Math.min(6, 1 + age * 5)
+      toy.glow.scale.setScalar(1 + Math.min(age, 1.4) * 2.2)
+      glowMat.opacity = Math.max(0, 0.7 - age * 0.6)
+      toy.dome.rotation.z = Math.sin(age * 38) * 0.05 * Math.exp(-age * 3)
+      toy.metal.emissiveIntensity = 0.35 * Math.exp(-age * 2.5)
     }
     if (this.startRing) {
-      ;(this.startRing.material as MeshBasicMaterial).opacity = this.fall ? 0 : 0.3 + 0.22 * Math.sin(t * 3.2)
-      this.startRing.scale.setScalar(1 + 0.08 * Math.sin(t * 3.2))
+      ;(this.startRing.material as MeshBasicMaterial).opacity = this.fall ? 0 : 0.25 + 0.2 * Math.sin(t * 3.2)
     }
     for (let i = this.sparks.length - 1; i >= 0; i--) {
       const s = this.sparks[i]
       s.life -= dt
-      s.v.y -= 9.8 * dt * (s.heavy ? 0.08 : 0.6)
+      s.v.y -= 6 * dt
       s.mesh.position.addScaledVector(s.v, dt)
-      s.mesh.rotation.x += s.spin.x * dt
-      s.mesh.rotation.y += s.spin.y * dt
-      ;(s.mesh.material as MeshBasicMaterial).opacity = Math.min(1, s.life * 2)
-      if (s.life <= 0 || s.mesh.position.y < 0.03) {
+      ;(s.mesh.material as MeshBasicMaterial).opacity = Math.min(1, s.life * 2.5)
+      if (s.life <= 0) {
         this.scene.remove(s.mesh)
         ;(s.mesh.material as Material).dispose()
         this.sparks.splice(i, 1)
       }
     }
-    this.renderer.render(this.scene, this.camera)
+    const u = this.bokeh.uniforms as Record<string, { value: number }>
+    u.focus.value += (this.focus - u.focus.value) * Math.min(1, dt * 6)
+    this.composer.render(dt)
   }
 }

@@ -1,6 +1,6 @@
 {
   "title": "Topple Town",
-  "tagline": "Draw a row. Tip it over. Wake the whole town.",
+  "tagline": "Draw a row. Tip it over. Ring every bell.",
   "play": "Play",
   "level": "Level {n}",
   "resume": "Resume",
@@ -15,8 +15,8 @@
   "next": "Next",
   "retry": "Try again",
   "edit": "Fix the row",
-  "silent": "One toy stayed still",
-  "done": "The whole town came alive!",
+  "silent": "A bell stayed silent",
+  "done": "Every bell rang!",
   "coins": "+{n}",
   "comingSoon": "More tables soon",
   "paused": "Paused",

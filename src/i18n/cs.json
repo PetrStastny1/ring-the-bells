@@ -1,6 +1,6 @@
 {
   "title": "Topple Town",
-  "tagline": "Postav řadu. Shoď ji. Probuď celé městečko.",
+  "tagline": "Postav řadu. Shoď ji. Rozezni všechny zvonky.",
   "play": "Hrát",
   "level": "Úroveň {n}",
   "resume": "Pokračovat",
@@ -15,8 +15,8 @@
   "next": "Další",
   "retry": "Zkusit znovu",
   "edit": "Opravit řadu",
-  "silent": "Jedna hračka zůstala v klidu",
-  "done": "Celé městečko ožilo!",
+  "silent": "Jeden zvonek zůstal tichý",
+  "done": "Všechny zvonky zazvonily!",
   "coins": "+{n}",
   "comingSoon": "Další stoly brzy",
   "paused": "Pauza",

@@ -155,6 +155,8 @@ export class Stroke {
         blocked = blockedAt(this.level, this.dominoes, next, ignore)
       }
       if (blocked) {
+        // A branch that cannot leave yet just waits for the finger to swing clear of the row.
+        if (this.placed.length === 0 && blocked === 'domino' && far < REACH * 2.5) break
         this.stopped = blocked
         break
       }

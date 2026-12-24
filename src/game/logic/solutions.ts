@@ -4,50 +4,50 @@ import type { Vec } from './board.ts'
 export const SOLUTIONS: Vec[][][] = [
   [
     [
-      { x: -1.65, z: 2.55 },
-      { x: -0.45, z: 1.2 },
-      { x: 0.6, z: -0.3 },
-      { x: 1.27, z: -1.35 },
+      { x: -2.64, z: 4.08 },
+      { x: -0.72, z: 1.92 },
+      { x: 0.96, z: -0.48 },
+      { x: 2.03, z: -2.16 },
     ],
   ],
   [
     // Up the middle, then left to the first bell.
     [
-      { x: 0.0, z: 3.15 },
-      { x: 0.0, z: 0.9 },
-      { x: -0.9, z: -0.15 },
-      { x: -1.58, z: -0.83 },
+      { x: 0.0, z: 5.04 },
+      { x: 0.0, z: 1.44 },
+      { x: -1.44, z: -0.24 },
+      { x: -2.53, z: -1.33 },
     ],
     // A branch off the trunk to the right, round the box, to the second bell.
     [
-      { x: 0.08, z: 1.27 },
-      { x: 0.98, z: 0.3 },
-      { x: 1.65, z: -0.75 },
-      { x: 1.88, z: -2.1 },
+      { x: 0.13, z: 2.03 },
+      { x: 1.57, z: 0.48 },
+      { x: 2.64, z: -1.2 },
+      { x: 3.01, z: -3.36 },
     ],
   ],
   [
     // Straight up the left side to the bell there.
     [
-      { x: -2.17, z: 3.22 },
-      { x: -2.17, z: -0.68 },
+      { x: -3.47, z: 5.15 },
+      { x: -3.47, z: -1.09 },
     ],
     // Off the column to the right along the bottom, then up the right side to the second bell.
     [
-      { x: -2.1, z: 2.7 },
-      { x: -1.2, z: 2.25 },
-      { x: 1.35, z: 2.25 },
-      { x: 2.17, z: 1.5 },
-      { x: 2.17, z: 0.68 },
+      { x: -3.36, z: 4.32 },
+      { x: -1.92, z: 3.6 },
+      { x: 2.16, z: 3.6 },
+      { x: 3.47, z: 2.4 },
+      { x: 3.47, z: 1.09 },
     ],
     // Off the left column across the middle, between the boxes, up past the green one to the top bell.
     [
-      { x: -2.1, z: 0.3 },
-      { x: -1.5, z: -0.38 },
-      { x: 1.2, z: -0.6 },
-      { x: 1.88, z: -1.2 },
-      { x: 1.88, z: -2.47 },
-      { x: 0.98, z: -3.3 },
+      { x: -3.36, z: 0.48 },
+      { x: -2.4, z: -0.61 },
+      { x: 1.92, z: -0.96 },
+      { x: 3.01, z: -1.92 },
+      { x: 3.01, z: -3.95 },
+      { x: 1.2, z: -5.4 },
     ],
   ],
 ]

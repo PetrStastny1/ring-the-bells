@@ -1,14 +1,15 @@
 // Phone video of one table on a stepped clock: the row being drawn, the push, the follow shot, the win card.
-// Usage: node tools/video.ts <baseUrl> <outDir> <level>   (then ffmpeg the frames)
+// Usage: node tools/video.ts <baseUrl> <outDir> <level> [width height]   (then ffmpeg the frames)
 import { chromium } from '@playwright/test'
 import { mkdirSync, rmSync } from 'node:fs'
 import { SOLUTIONS } from '../src/game/logic/solutions.ts'
 
-const [base = 'http://127.0.0.1:43661/', out = '/tmp/tt-video', lv = '2'] = process.argv.slice(2)
+const [base = 'http://127.0.0.1:43661/', out = '/tmp/tt-video', lv = '2', w = '390', h = '844'] = process.argv.slice(2)
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+const tall = Number(w) < Number(h)
+const page = await browser.newPage({ viewport: { width: Number(w), height: Number(h) }, deviceScaleFactor: tall ? 2 : 1 })
 page.on('pageerror', (e) => console.log('pageerror:', e.message))
 await page.addInitScript(() => localStorage.setItem('topple-town/save', JSON.stringify({ v: 1, stars: { 1: 3, 2: 3 }, coins: 120, sound: true, lang: 'cs' })))
 await page.goto(`${base}?capture`)
