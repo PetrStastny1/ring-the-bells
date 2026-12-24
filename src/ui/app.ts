@@ -1,0 +1,486 @@
+// Screens, HUD and input. Owns the game state; the scene only draws it.
+import { anchorAt, Stroke, stars, type Domino, type Level, type Vec } from '../game/logic/board.ts'
+import { LEVELS } from '../game/logic/levels.ts'
+import { FALL_TIME, topple, type Topple } from '../game/logic/topple.ts'
+import { TableScene } from '../render/scene.ts'
+import * as sound from '../audio.ts'
+import { detectLang, getLang, setLang, t, type Lang } from '../i18n/i18n.ts'
+import { load, store, type Save } from '../save.ts'
+import { icon } from './icons.ts'
+
+type Phase = 'title' | 'build' | 'toppling' | 'result'
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = ''): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag)
+  if (cls) e.className = cls
+  if (html) e.innerHTML = html
+  return e
+}
+
+function button(cls: string, html: string, label: string, onClick: () => void): HTMLButtonElement {
+  const b = el('button', cls, html)
+  b.type = 'button'
+  b.setAttribute('aria-label', label)
+  b.addEventListener('click', (e) => {
+    e.stopPropagation()
+    sound.unlockAudio()
+    onClick()
+  })
+  return b
+}
+
+export class App {
+  private readonly scene: TableScene
+  private readonly ui = el('div', 'ui')
+  private readonly save: Save
+  private phase: Phase = 'title'
+  private li = 0
+  private level: Level = LEVELS[0]
+  private dominoes: Domino[] = []
+  /** Index of the first domino of each stroke, for undo. */
+  private strokes: number[] = []
+  private stroke: Stroke | null = null
+  private down: { x: number; y: number; anchor: number; moved: boolean } | null = null
+  private result: Topple | null = null
+  private clock = 0
+  private runStart = 0
+  private rung = new Set<number>()
+  private clacks = 0
+  private paused = false
+  private hand = el('div', 'hand', icon('hand', 44))
+  private marker = el('div', 'nope-mark', icon('x', 26))
+  private hud: { counter: HTMLElement; stars: HTMLElement; push: HTMLButtonElement; label: HTMLElement } | null = null
+  private sheet: HTMLElement | null = null
+  private tutorialDone = false
+
+  constructor(root: HTMLElement) {
+    this.save = load()
+    setLang(this.save.lang ?? detectLang())
+    sound.setSound(this.save.sound)
+    this.scene = new TableScene(root)
+    root.appendChild(this.ui)
+    root.appendChild(this.hand)
+    root.appendChild(this.marker)
+    this.scene.setLevel(this.level)
+    this.scene.sync([this.level.start])
+    this.bindInput()
+    window.addEventListener('resize', () => this.resize())
+    this.resize()
+    this.showTitle()
+    let last = performance.now()
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      this.tick(this.paused ? 0 : dt)
+      requestAnimationFrame(loop)
+    }
+    requestAnimationFrame(loop)
+    // Test hook: drives the game from Playwright without touching the rules.
+    ;(window as unknown as { topple: unknown }).topple = {
+      state: () => ({ phase: this.phase, level: this.level.id, placed: this.dominoes.length - 1, rung: [...this.rung], paused: this.paused }),
+      screen: (p: Vec) => this.scene.toScreen(p),
+    }
+  }
+
+  private resize(): void {
+    this.scene.resize(window.innerWidth, window.innerHeight)
+  }
+
+  // ---------- screens ----------
+
+  private clearUi(): void {
+    this.ui.innerHTML = ''
+    this.sheet = null
+    this.hud = null
+    this.hand.classList.remove('on')
+  }
+
+  private showTitle(): void {
+    this.phase = 'title'
+    this.clearUi()
+    this.loadLevel(0, false)
+    const wrap = el('div', 'title-screen')
+    const logo = el('h1', 'logo')
+    let i = 0
+    for (const word of t('title').split(' ')) {
+      const w = el('span', 'word')
+      for (const ch of word) {
+        const s = el('span', 'tile', ch)
+        s.style.setProperty('--i', String(i++))
+        w.appendChild(s)
+      }
+      logo.appendChild(w)
+    }
+    wrap.appendChild(logo)
+    wrap.appendChild(el('p', 'tagline', t('tagline')))
+    const next = Math.min(LEVELS.length - 1, LEVELS.findIndex((l) => !this.save.stars[l.id]) === -1 ? LEVELS.length - 1 : LEVELS.findIndex((l) => !this.save.stars[l.id]))
+    wrap.appendChild(button('btn big primary', `${icon('play', 28)}<span>${t('play')}</span>`, t('play'), () => this.start(next)))
+    const levels = el('div', 'level-row')
+    LEVELS.forEach((l, i) => {
+      const open = i === 0 || !!this.save.stars[LEVELS[i - 1].id]
+      const got = this.save.stars[l.id] ?? 0
+      const b = button(`level-tile${open ? '' : ' locked'}`, `<b>${l.id}</b><span class="mini-stars">${[0, 1, 2].map((k) => `<i class="${k < got ? 'on' : ''}">${icon('star', 14)}</i>`).join('')}</span>${open ? '' : `<em>${icon('lock', 18)}</em>`}`, t('level', { n: l.id }), () => open && this.start(i))
+      b.disabled = !open
+      levels.appendChild(b)
+    })
+    wrap.appendChild(levels)
+    const bar = el('div', 'title-bar')
+    bar.appendChild(el('div', 'coin-pill', `${icon('coins', 20)}<span>${this.save.coins}</span>`))
+    bar.appendChild(button('btn round', icon('settings', 24), t('settings'), () => this.openSettings()))
+    this.ui.appendChild(bar)
+    this.ui.appendChild(wrap)
+  }
+
+  private start(i: number): void {
+    this.clearUi()
+    this.loadLevel(i, true)
+    this.buildHud()
+    this.phase = 'build'
+    this.updateHud()
+  }
+
+  private loadLevel(i: number, hint: boolean): void {
+    this.li = i
+    this.level = LEVELS[i]
+    this.dominoes = [{ ...this.level.start }]
+    this.strokes = []
+    this.result = null
+    this.rung.clear()
+    this.scene.setLevel(this.level)
+    this.scene.sync(this.dominoes)
+    this.tutorialDone = !hint || !this.level.hint || !!this.save.stars[this.level.id]
+    this.scene.showHint(this.tutorialDone ? null : (this.level.hint ?? null))
+  }
+
+  private buildHud(): void {
+    const top = el('div', 'hud-top')
+    top.appendChild(button('btn round', icon('pause', 24), t('paused'), () => this.pause()))
+    const mid = el('div', 'hud-mid')
+    const label = el('div', 'level-label', t('level', { n: this.level.id }))
+    const counter = el('div', 'brick-pill', `<i class="brick"></i><span>0</span>`)
+    const starRow = el('div', 'hud-stars')
+    mid.append(label, counter, starRow)
+    top.appendChild(mid)
+    const right = el('div', 'hud-right')
+    right.appendChild(button('btn round', icon('undo-2', 24), t('undo'), () => this.undo()))
+    right.appendChild(button('btn round', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
+    top.appendChild(right)
+    const push = button('btn push', `${icon('hand', 30)}<span>${t('push')}</span>`, t('push'), () => this.go())
+    this.ui.append(top, push)
+    this.hud = { counter, stars: starRow, push, label }
+  }
+
+  private updateHud(): void {
+    if (!this.hud) return
+    const used = this.dominoes.length - 1
+    const left = this.level.bricks - used
+    const span = this.hud.counter.querySelector('span')!
+    span.textContent = String(left)
+    this.hud.counter.classList.toggle('low', left <= 3)
+    const s = stars(this.level, used)
+    this.hud.stars.innerHTML = [0, 1, 2].map((k) => `<i class="${k < s ? 'on' : ''}">${icon('star', 18)}</i>`).join('')
+    const canPush = this.phase === 'build' && used > 0
+    this.hud.push.disabled = !canPush
+    this.hud.push.classList.toggle('ready', canPush)
+  }
+
+  private pause(): void {
+    if (this.phase === 'title' || this.sheet) return
+    this.paused = true
+    const sheet = this.openSheet(t('paused'))
+    const list = el('div', 'sheet-buttons')
+    list.appendChild(button('btn primary', `${icon('play', 22)}<span>${t('resume')}</span>`, t('resume'), () => this.closeSheet()))
+    list.appendChild(button('btn', `${icon('rotate-ccw', 22)}<span>${t('restart')}</span>`, t('restart'), () => {
+      this.closeSheet()
+      this.restart()
+    }))
+    list.appendChild(button('btn', `${icon('settings', 22)}<span>${t('settings')}</span>`, t('settings'), () => {
+      this.closeSheet()
+      this.paused = true
+      this.openSettings()
+    }))
+    list.appendChild(button('btn', `${icon('house', 22)}<span>${t('menu')}</span>`, t('menu'), () => {
+      this.paused = false
+      this.showTitle()
+    }))
+    sheet.appendChild(list)
+  }
+
+  private openSheet(title: string): HTMLElement {
+    this.closeSheet()
+    const shade = el('div', 'shade')
+    const sheet = el('div', 'sheet')
+    const head = el('div', 'sheet-head')
+    head.appendChild(el('h2', '', title))
+    head.appendChild(button('btn round small', icon('x', 20), t('close'), () => this.closeSheet()))
+    sheet.appendChild(head)
+    shade.appendChild(sheet)
+    shade.addEventListener('pointerdown', (e) => {
+      if (e.target === shade) this.closeSheet()
+    })
+    this.ui.appendChild(shade)
+    this.sheet = shade
+    return sheet
+  }
+
+  private closeSheet(): void {
+    this.sheet?.remove()
+    this.sheet = null
+    this.paused = false
+  }
+
+  private openSettings(): void {
+    const wasPaused = this.paused
+    const sheet = this.openSheet(t('settings'))
+    this.paused = wasPaused || this.phase !== 'title'
+    const row = (label: string, ic: string, value: string, onClick: () => void) => {
+      const r = el('div', 'setting')
+      r.appendChild(el('span', 'setting-label', `${icon(ic, 22)}<span>${label}</span>`))
+      r.appendChild(button('btn toggle', value, label, onClick))
+      return r
+    }
+    const render = () => {
+      sheet.querySelectorAll('.setting').forEach((n) => n.remove())
+      sheet.appendChild(row(t('sound'), this.save.sound ? 'volume-2' : 'volume-x', this.save.sound ? t('on') : t('off'), () => {
+        this.save.sound = !this.save.sound
+        sound.setSound(this.save.sound)
+        store(this.save)
+        render()
+      }))
+      sheet.appendChild(row(t('language'), 'languages', getLang() === 'cs' ? 'Čeština' : 'English', () => {
+        const next: Lang = getLang() === 'cs' ? 'en' : 'cs'
+        setLang(next)
+        this.save.lang = next
+        store(this.save)
+        this.closeSheet()
+        if (this.phase === 'title') this.showTitle()
+        else this.relabelHud()
+        this.openSettings()
+      }))
+    }
+    render()
+  }
+
+  private relabelHud(): void {
+    if (!this.hud) return
+    this.hud.label.textContent = t('level', { n: this.level.id })
+    this.hud.push.querySelector('span')!.textContent = t('push')
+  }
+
+  // ---------- play ----------
+
+  private undo(): void {
+    if (this.phase !== 'build' || this.strokes.length === 0) return
+    const from = this.strokes.pop()!
+    this.dominoes.length = from
+    this.scene.sync(this.dominoes)
+    this.updateHud()
+  }
+
+  private restart(): void {
+    if (this.phase === 'title') return
+    this.closeResult()
+    this.dominoes = [{ ...this.level.start }]
+    this.strokes = []
+    this.rung.clear()
+    this.scene.reset(this.dominoes)
+    this.scene.sync(this.dominoes)
+    this.phase = 'build'
+    this.updateHud()
+  }
+
+  private go(): void {
+    if (this.phase !== 'build' || this.dominoes.length < 2) return
+    sound.unlockAudio()
+    this.result = topple(this.level, this.dominoes)
+    this.scene.play(this.result, this.dominoes)
+    this.runStart = this.clock
+    this.rung.clear()
+    this.clacks = 0
+    this.phase = 'toppling'
+    this.tutorialDone = true
+    this.scene.showHint(null)
+    this.updateHud()
+  }
+
+  private finish(): void {
+    const r = this.result!
+    this.phase = 'result'
+    const used = this.dominoes.length - 1
+    const card = el('div', 'result')
+    if (r.allRung) {
+      const s = stars(this.level, used)
+      const coins = 10 + s * 5
+      const before = this.save.stars[this.level.id] ?? 0
+      this.save.stars[this.level.id] = Math.max(before, s)
+      this.save.coins += coins
+      store(this.save)
+      sound.win()
+      this.scene.celebrate()
+      card.classList.add('win')
+      card.appendChild(el('div', 'big-stars', [0, 1, 2].map((k) => `<i class="${k < s ? 'on' : ''}" style="--k:${k}">${icon('star', 54)}</i>`).join('')))
+      card.appendChild(el('h2', '', t('done')))
+      card.appendChild(el('div', 'coin-pill gain', `${icon('coins', 22)}<span>${t('coins', { n: coins })}</span>`))
+      const row = el('div', 'result-buttons')
+      row.appendChild(button('btn', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
+      if (this.li < LEVELS.length - 1) row.appendChild(button('btn primary wide', `<span>${t('next')}</span>${icon('arrow-right', 24)}`, t('next'), () => this.start(this.li + 1)))
+      else row.appendChild(button('btn primary wide', `${icon('house', 22)}<span>${t('comingSoon')}</span>`, t('menu'), () => this.showTitle()))
+      card.appendChild(row)
+    } else {
+      card.classList.add('fail')
+      card.appendChild(el('div', 'fail-bell', icon('bell', 52)))
+      card.appendChild(el('h2', '', t('silent')))
+      const row = el('div', 'result-buttons')
+      row.appendChild(button('btn', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
+      row.appendChild(button('btn primary wide', `${icon('undo-2', 22)}<span>${t('edit')}</span>`, t('edit'), () => this.editAgain()))
+      card.appendChild(row)
+    }
+    this.ui.appendChild(card)
+  }
+
+  private closeResult(): void {
+    this.ui.querySelector('.result')?.remove()
+  }
+
+  private editAgain(): void {
+    this.closeResult()
+    this.rung.clear()
+    this.scene.reset(this.dominoes)
+    this.phase = 'build'
+    this.updateHud()
+  }
+
+  private tick(dt: number): void {
+    this.clock += dt
+    if (this.phase === 'toppling' && this.result) {
+      const ft = this.clock - this.runStart
+      // A clack for each domino as it lands (thinned out so a long row does not buzz).
+      const landed = this.result.falls.filter((f) => Number.isFinite(f.start) && f.start + FALL_TIME * 0.9 <= ft).length
+      while (this.clacks < landed) {
+        this.clacks++
+        if (this.clacks % 2 === 1 || this.clacks === landed) sound.clack()
+      }
+      for (const r of this.result.rings) {
+        if (r.at <= ft && !this.rung.has(r.bell)) {
+          this.rung.add(r.bell)
+          this.scene.ring(r.bell)
+          sound.bell(0, 1 + r.bell * 0.12)
+        }
+      }
+      if (ft > this.result.end + 0.9) this.finish()
+    }
+    this.tutorial()
+    this.scene.render(dt)
+  }
+
+  /** First table: a hand traces the dotted path, then taps the push button. */
+  private tutorial(): void {
+    if (this.tutorialDone || this.phase !== 'build' || !this.level.hint || this.sheet) {
+      this.hand.classList.remove('on')
+      return
+    }
+    this.hand.classList.add('on')
+    if (this.dominoes.length > 1) {
+      const b = this.hud?.push.getBoundingClientRect()
+      if (b) {
+        const press = (this.clock * 1.6) % 1
+        this.hand.style.transform = `translate(${b.left + b.width * 0.55}px, ${b.top + b.height * 0.45 + (press < 0.3 ? 8 : 0)}px)`
+      }
+      return
+    }
+    const path = this.level.hint
+    const cycle = 3
+    const k = (this.clock % cycle) / (cycle - 0.6)
+    const lengths: number[] = []
+    let total = 0
+    for (let i = 1; i < path.length; i++) {
+      const l = Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z)
+      lengths.push(l)
+      total += l
+    }
+    let along = Math.min(1, k) * total
+    let p = path[path.length - 1]
+    for (let i = 0; i < lengths.length; i++) {
+      if (along <= lengths[i]) {
+        const f = along / lengths[i]
+        p = { x: path[i].x + (path[i + 1].x - path[i].x) * f, z: path[i].z + (path[i + 1].z - path[i].z) * f }
+        break
+      }
+      along -= lengths[i]
+    }
+    const s = this.scene.toScreen(p)
+    this.hand.style.opacity = k > 1 ? '0' : '1'
+    this.hand.style.transform = `translate(${s.x}px, ${s.y}px)`
+  }
+
+  private bindInput(): void {
+    const canvas = this.scene.renderer.domElement
+    canvas.style.touchAction = 'none'
+    canvas.addEventListener('pointerdown', (e) => {
+      sound.unlockAudio()
+      if (this.phase !== 'build' || this.paused) return
+      const p = this.scene.pick(e.clientX, e.clientY)
+      if (!p) return
+      const anchor = anchorAt(this.dominoes, p)
+      if (anchor < 0) {
+        this.nope(e.clientX, e.clientY)
+        return
+      }
+      canvas.setPointerCapture(e.pointerId)
+      this.down = { x: e.clientX, y: e.clientY, anchor, moved: false }
+      this.stroke = new Stroke(this.level, this.dominoes, anchor, this.strokes.length, () => this.level.bricks - (this.dominoes.length - 1))
+      this.strokeStart = this.dominoes.length
+    })
+    canvas.addEventListener('pointermove', (e) => {
+      if (!this.down || !this.stroke) return
+      if (Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 8) this.down.moved = true
+      const p = this.scene.pick(e.clientX, e.clientY)
+      if (!p) return
+      const before = this.stroke.stopped
+      const added = this.stroke.extend(p)
+      if (added.length) {
+        this.scene.sync(this.dominoes)
+        sound.place()
+        this.updateHud()
+      }
+      if (!before && this.stroke.stopped) this.nope(e.clientX, e.clientY)
+    })
+    const up = () => {
+      if (!this.down) return
+      const placed = this.stroke?.placed.length ?? 0
+      if (placed > 0) this.strokes.push(this.strokeStart)
+      else if (!this.down.moved && this.down.anchor === 0 && this.dominoes.length > 1) this.go()
+      this.down = null
+      this.stroke = null
+      this.updateHud()
+    }
+    canvas.addEventListener('pointerup', up)
+    canvas.addEventListener('pointercancel', up)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (this.sheet) this.closeSheet()
+        else this.pause()
+      } else if (this.sheet || this.phase === 'title') return
+      else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') this.undo()
+      else if (e.key === 'r' || e.key === 'R') this.restart()
+      else if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault()
+        this.go()
+      }
+    })
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.phase !== 'title') this.pause()
+    })
+  }
+
+  private strokeStart = 0
+
+  private nope(x: number, y: number): void {
+    sound.nope()
+    this.marker.style.transform = `translate(${x}px, ${y}px)`
+    this.marker.classList.remove('show')
+    void this.marker.offsetWidth
+    this.marker.classList.add('show')
+    if (this.phase === 'build' && this.dominoes.length === 1) this.hud?.label.classList.add('nudge')
+  }
+}
