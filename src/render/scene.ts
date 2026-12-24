@@ -714,7 +714,8 @@ export class TableScene {
     const front = new Vector3(sx / n, 0.3, sz / n)
     const dir = new Vector3(dx, 0, dz).normalize()
     const side = new Vector3(-dir.z, 0, dir.x)
-    const want = front.clone().addScaledVector(dir, -3.4).addScaledVector(side, 1.6).add(new Vector3(0, 1.35, 0))
+    const tall = this.width < this.height
+    const want = front.clone().addScaledVector(dir, tall ? -4.4 : -3.4).addScaledVector(side, tall ? 1.3 : 1.6).add(new Vector3(0, tall ? 1.8 : 1.35, 0))
     this.camPos.lerp(want, 1 - Math.exp(-dt * 2.6))
     this.camAim.lerp(front.clone().addScaledVector(dir, 1.6), 1 - Math.exp(-dt * 4))
     this.camera.position.copy(this.camPos)

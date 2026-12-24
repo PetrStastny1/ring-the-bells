@@ -97,3 +97,4 @@ canvas { display: block; position: absolute; inset: 0; }
   .logo .tile, .btn.push.ready { animation: none; }
 }
 .result.hidden { display: none; }
+.btn.push:disabled { opacity: 0; pointer-events: none; transition: opacity 0.2s; }

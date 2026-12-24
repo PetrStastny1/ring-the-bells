@@ -68,11 +68,13 @@ export class App {
     window.addEventListener('resize', () => this.resize())
     this.resize()
     this.showTitle()
+    // ?capture: the clock only moves when a recording script steps it (videos at an even frame rate).
+    const capture = import.meta.env.DEV && new URLSearchParams(location.search).has('capture')
     let last = performance.now()
     const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
-      this.tick(this.paused ? 0 : dt)
+      if (!capture) this.tick(this.paused ? 0 : dt)
       requestAnimationFrame(loop)
     }
     requestAnimationFrame(loop)
@@ -80,6 +82,7 @@ export class App {
     ;(window as unknown as { topple: unknown }).topple = {
       state: () => ({ phase: this.phase, level: this.level.id, placed: this.dominoes.length - 1, rung: [...this.rung], paused: this.paused }),
       screen: (p: Vec) => this.scene.toScreen(p),
+      advance: (dt: number) => this.tick(dt),
     }
   }
 
