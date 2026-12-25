@@ -1,0 +1,4507 @@
+{
+ "worlds": [
+  {
+   "id": "kitchen",
+   "nameEn": "Morning Kitchen",
+   "nameCs": "Ranní kuchyně",
+   "backdropPrompt": "Photograph of a cozy Scandinavian home kitchen in soft morning sunlight, seen from standing eye level across the room, slightly downward; white cabinets, open wooden shelves with ceramic jars, potted herbs on the windowsill, linen curtains, warm and inviting, shallow depth of field so everything is softly out of focus, no people, no text, no logos, no table in the foreground, photorealistic, 35mm, natural colours",
+   "backdropPromptEvening": "Photograph of a cozy Scandinavian home kitchen in golden late-afternoon light, seen from standing eye level across the room, slightly downward; white cabinets, open wooden shelves with ceramic jars, potted herbs on the windowsill, linen curtains, warm and inviting, shallow depth of field so everything is softly out of focus, no people, no text, no logos, no table in the foreground, photorealistic, 35mm, natural colours",
+   "table": "oak",
+   "tableTexture": "oak_veneer_01",
+   "decor": [
+    "hrnek (kruh 0,35)",
+    "krabice cereálií (obdélník)",
+    "kuchařka (natočený obdélník)",
+    "mísa s ovocem (kruh 0,8)",
+    "prkénko na krájení (nízké, natočené)",
+    "konvice na čaj (kruh 0,5)",
+    "dóza na sušenky (kruh)"
+   ],
+   "bell": "mosazný stolní zvonek (dnešní)",
+   "newElement": "basics",
+   "secondaryElement": "shapes",
+   "levels": [
+    {
+     "n": 1,
+     "targets": 1,
+     "obstacles": 0,
+     "branchesMin": 0,
+     "slack": 0.38,
+     "elements": [
+      "basics"
+     ],
+     "notes": "Dnešní úroveň 1: jedna cesta šikmo přes stůl k jednomu zvonku, ruka ukáže tah. Bez překážek.",
+     "difficulty": 0.05,
+     "intensity": 0.1,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.12,
+      "hd": 4.29
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 2,
+     "targets": 2,
+     "obstacles": 1,
+     "branchesMin": 1,
+     "slack": 0.6,
+     "elements": [
+      "basics"
+     ],
+     "notes": "Dnešní úroveň 2: dva zvonky za krabicí cereálií, učí větev.",
+     "difficulty": 0.05,
+     "intensity": 0.15,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.12,
+      "hd": 4.29
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 3,
+     "targets": 3,
+     "obstacles": 2,
+     "branchesMin": 2,
+     "slack": 0.52,
+     "elements": [
+      "basics"
+     ],
+     "notes": "Dnešní úroveň 3: tři zvonky kolem dvou kuchařek. Motiv: Rohy: zvonky v rozích stolu.",
+     "difficulty": 0.15,
+     "intensity": 0.3,
+     "kind": "regular",
+     "board": {
+      "hw": 3.24,
+      "hd": 4.45
+     },
+     "greedyMustFail": false,
+     "motif": "Rohy: zvonky v rozích stolu"
+    },
+    {
+     "n": 4,
+     "targets": 2,
+     "obstacles": 2,
+     "branchesMin": 1,
+     "slack": 0.5,
+     "elements": [
+      "basics"
+     ],
+     "notes": "Řeka: šikmý pás předmětů přes celý stůl. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.18,
+     "intensity": 0.4,
+     "kind": "regular",
+     "board": {
+      "hw": 3.28,
+      "hd": 4.51
+     },
+     "greedyMustFail": false,
+     "motif": "Řeka: šikmý pás předmětů přes celý stůl"
+    },
+    {
+     "n": 5,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.48,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "První kruhová překážka (hrnky); řada se kolem nich stáčí. Motiv: Vějíř: zvonky v oblouku nad startem.",
+     "difficulty": 0.21,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.32,
+      "hd": 4.56
+     },
+     "greedyMustFail": false,
+     "motif": "Vějíř: zvonky v oblouku nad startem"
+    },
+    {
+     "n": 6,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.47,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.23,
+     "intensity": 0.55,
+     "kind": "regular",
+     "board": {
+      "hw": 3.34,
+      "hd": 4.59
+     },
+     "greedyMustFail": false,
+     "motif": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem"
+    },
+    {
+     "n": 7,
+     "targets": 3,
+     "obstacles": 3,
+     "branchesMin": 2,
+     "slack": 0.45,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Šachovnice: předměty v mřížce. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.26,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.39,
+      "hd": 4.65
+     },
+     "greedyMustFail": false,
+     "motif": "Šachovnice: předměty v mřížce"
+    },
+    {
+     "n": 8,
+     "targets": 2,
+     "obstacles": 2,
+     "branchesMin": 1,
+     "slack": 0.68,
+     "elements": [
+      "basics"
+     ],
+     "notes": "Oddech: snídaňový podnos, zvonky v oblouku kolem mísy, hodně kostek navíc.",
+     "difficulty": 0.13,
+     "intensity": 0.25,
+     "kind": "breather",
+     "board": {
+      "hw": 3.22,
+      "hd": 4.42
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 9,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.48,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Kapsy: zvonky v kapsách tvaru U. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.21,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.32,
+      "hd": 4.56
+     },
+     "greedyMustFail": false,
+     "motif": "Kapsy: zvonky v kapsách tvaru U"
+    },
+    {
+     "n": 10,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.46,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Slalom: překážky střídavě vlevo a vpravo. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.24,
+     "intensity": 0.6,
+     "kind": "regular",
+     "board": {
+      "hw": 3.36,
+      "hd": 4.62
+     },
+     "greedyMustFail": false,
+     "motif": "Slalom: překážky střídavě vlevo a vpravo"
+    },
+    {
+     "n": 11,
+     "targets": 3,
+     "obstacles": 3,
+     "branchesMin": 2,
+     "slack": 0.45,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "První úzké hrdlo mezi konvicí a dózou: projdou jen dvě řady vedle sebe. Motiv: Hnízdo: shluk malých předmětů, hodně drobných cest.",
+     "difficulty": 0.26,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.39,
+      "hd": 4.65
+     },
+     "greedyMustFail": false,
+     "motif": "Hnízdo: shluk malých předmětů, hodně drobných cest"
+    },
+    {
+     "n": 12,
+     "targets": 3,
+     "obstacles": 3,
+     "branchesMin": 2,
+     "slack": 0.44,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Klikatice: ostré zatáčky na hraně 34 stupňů. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.27,
+     "intensity": 0.7,
+     "kind": "regular",
+     "board": {
+      "hw": 3.41,
+      "hd": 4.67
+     },
+     "greedyMustFail": false,
+     "motif": "Klikatice: ostré zatáčky na hraně 34 stupňů"
+    },
+    {
+     "n": 13,
+     "targets": 3,
+     "obstacles": 3,
+     "branchesMin": 2,
+     "slack": 0.42,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Zrcadlo: souměrný stůl. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.31,
+     "intensity": 0.8,
+     "kind": "regular",
+     "board": {
+      "hw": 3.45,
+      "hd": 4.73
+     },
+     "greedyMustFail": false,
+     "motif": "Zrcadlo: souměrný stůl"
+    },
+    {
+     "n": 14,
+     "targets": 2,
+     "obstacles": 2,
+     "branchesMin": 1,
+     "slack": 0.67,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Oddech: hrnky v řadě jako alej, jeden dlouhý oblouk.",
+     "difficulty": 0.15,
+     "intensity": 0.3,
+     "kind": "breather",
+     "board": {
+      "hw": 3.24,
+      "hd": 4.45
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 15,
+     "targets": 3,
+     "obstacles": 3,
+     "branchesMin": 2,
+     "slack": 0.45,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Ostrov: velký předmět uprostřed, zvonky kolem. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.26,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.39,
+      "hd": 4.65
+     },
+     "greedyMustFail": true,
+     "motif": "Ostrov: velký předmět uprostřed, zvonky kolem"
+    },
+    {
+     "n": 16,
+     "targets": 3,
+     "obstacles": 3,
+     "branchesMin": 2,
+     "slack": 0.43,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Hvězda: start uprostřed, zvonky paprskovitě. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.29,
+     "intensity": 0.75,
+     "kind": "regular",
+     "board": {
+      "hw": 3.43,
+      "hd": 4.7
+     },
+     "greedyMustFail": true,
+     "motif": "Hvězda: start uprostřed, zvonky paprskovitě"
+    },
+    {
+     "n": 17,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.41,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Brána: dvě překážky tvoří úzký průchod. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.32,
+     "intensity": 0.85,
+     "kind": "regular",
+     "board": {
+      "hw": 3.47,
+      "hd": 4.76
+     },
+     "greedyMustFail": true,
+     "motif": "Brána: dvě překážky tvoří úzký průchod"
+    },
+    {
+     "n": 18,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.4,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany. Hlavní předmět: mísa s ovocem.",
+     "difficulty": 0.34,
+     "intensity": 0.9,
+     "kind": "regular",
+     "board": {
+      "hw": 3.49,
+      "hd": 4.78
+     },
+     "greedyMustFail": true,
+     "motif": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany"
+    },
+    {
+     "n": 19,
+     "targets": 2,
+     "obstacles": 2,
+     "branchesMin": 1,
+     "slack": 0.65,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Oddech před finále: zrcadlově souměrný stůl, dva páry zvonků.",
+     "difficulty": 0.18,
+     "intensity": 0.4,
+     "kind": "breather",
+     "board": {
+      "hw": 3.28,
+      "hd": 4.51
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 20,
+     "targets": 4,
+     "obstacles": 4,
+     "branchesMin": 3,
+     "slack": 0.38,
+     "elements": [
+      "basics",
+      "shapes"
+     ],
+     "notes": "Finále: velká snídaně přes celý stůl, 4 zvonky, jediné hrdlo mezi mísou a konvicí rozhoduje, které větve jdou kudy. Lakomé řešení (nejbližší zvonek první) se zasekne.",
+     "difficulty": 0.37,
+     "intensity": 1.0,
+     "kind": "finale",
+     "board": {
+      "hw": 3.71,
+      "hd": 5.09
+     },
+     "greedyMustFail": true,
+     "motif": "Velké finále světa"
+    }
+   ]
+  },
+  {
+   "id": "study",
+   "nameEn": "The Study",
+   "nameCs": "Pracovna",
+   "backdropPrompt": "Photograph of a warm old-fashioned home study with floor-to-ceiling wooden bookshelves, a leather armchair, a brass reading lamp glowing, a window with late afternoon light, dust motes, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, cozy and inviting, no people, no text, no readable book titles, no logos, no desk in the foreground, photorealistic",
+   "backdropPromptEvening": "Photograph of a warm old-fashioned home study with floor-to-ceiling wooden bookshelves, a leather armchair, a brass reading lamp glowing, a window with late afternoon light, dust motes, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, cozy and inviting, no people, no text, no readable book titles, no logos, no desk in the foreground, photorealistic",
+   "table": "walnut",
+   "tableTexture": "american_walnut_veneer",
+   "decor": [
+    "stoh knih (natočený obdélník, různé výšky)",
+    "globus (kruh 0,6)",
+    "kalamář (kruh 0,25)",
+    "stolní lampa (kruh 0,4)",
+    "psací stroj (obdélník)",
+    "krabička s pohlednicemi",
+    "kožená podložka (nízká)"
+   ],
+   "bell": "chromovaný recepční zvonek",
+   "newElement": "fixedPieces",
+   "secondaryElement": "cornerPiece",
+   "levels": [
+    {
+     "n": 21,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Tutoriál: hotová slonovinová řada vede ke zvonku, hráč jen spojí start s jejím koncem (4-6 kostek). Ruka ukáže napojení.",
+     "difficulty": 0.07,
+     "intensity": 0.1,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.15,
+      "hd": 4.32
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 22,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Tutoriál: hotová řada míří od zvonku pryč; když do ní hráč narazí čelem, spadne pozpátku a zvonek mine. Musí ji obejít a shodit zezadu.",
+     "difficulty": 0.07,
+     "intensity": 0.15,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.15,
+      "hd": 4.32
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 23,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.48,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany. Hlavní předmět: globus.",
+     "difficulty": 0.22,
+     "intensity": 0.3,
+     "kind": "regular",
+     "board": {
+      "hw": 3.33,
+      "hd": 4.57
+     },
+     "greedyMustFail": false,
+     "motif": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany"
+    },
+    {
+     "n": 24,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.46,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem. Hlavní předmět: globus.",
+     "difficulty": 0.25,
+     "intensity": 0.4,
+     "kind": "regular",
+     "board": {
+      "hw": 3.37,
+      "hd": 4.63
+     },
+     "greedyMustFail": false,
+     "motif": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem"
+    },
+    {
+     "n": 25,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.44,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Rohy: zvonky v rozích stolu. Hlavní předmět: globus.",
+     "difficulty": 0.28,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.41,
+      "hd": 4.68
+     },
+     "greedyMustFail": false,
+     "motif": "Rohy: zvonky v rozích stolu"
+    },
+    {
+     "n": 26,
+     "targets": 3,
+     "obstacles": 3,
+     "branchesMin": 2,
+     "slack": 0.43,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Řeka: šikmý pás předmětů přes celý stůl. Hlavní předmět: globus.",
+     "difficulty": 0.3,
+     "intensity": 0.55,
+     "kind": "regular",
+     "board": {
+      "hw": 3.43,
+      "hd": 4.71
+     },
+     "greedyMustFail": false,
+     "motif": "Řeka: šikmý pás předmětů přes celý stůl"
+    },
+    {
+     "n": 27,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.41,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Vějíř: zvonky v oblouku nad startem. Hlavní předmět: globus.",
+     "difficulty": 0.33,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.47,
+      "hd": 4.77
+     },
+     "greedyMustFail": true,
+     "motif": "Vějíř: zvonky v oblouku nad startem"
+    },
+    {
+     "n": 28,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.64,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Oddech: hotová řada ve tvaru oblouku kolem globusu, hráč jen napojuje dva zvonky.",
+     "difficulty": 0.2,
+     "intensity": 0.25,
+     "kind": "breather",
+     "board": {
+      "hw": 3.31,
+      "hd": 4.54
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 29,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.44,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Šachovnice: předměty v mřížce. Hlavní předmět: globus.",
+     "difficulty": 0.28,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.41,
+      "hd": 4.68
+     },
+     "greedyMustFail": false,
+     "motif": "Šachovnice: předměty v mřížce"
+    },
+    {
+     "n": 30,
+     "targets": 3,
+     "obstacles": 3,
+     "branchesMin": 2,
+     "slack": 0.42,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Chodba: dlouhá ulička mezi řadami předmětů. Hlavní předmět: globus.",
+     "difficulty": 0.31,
+     "intensity": 0.6,
+     "kind": "regular",
+     "board": {
+      "hw": 3.45,
+      "hd": 4.74
+     },
+     "greedyMustFail": false,
+     "motif": "Chodba: dlouhá ulička mezi řadami předmětů"
+    },
+    {
+     "n": 31,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.41,
+     "elements": [
+      "fixedPieces",
+      "cornerPiece"
+     ],
+     "notes": "Úhelník poprvé: v úzké chodbě mezi knihami jde zatočit jen přes něj. Motiv: Kapsy: zvonky v kapsách tvaru U.",
+     "difficulty": 0.33,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.47,
+      "hd": 4.77
+     },
+     "greedyMustFail": true,
+     "motif": "Kapsy: zvonky v kapsách tvaru U"
+    },
+    {
+     "n": 32,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.4,
+     "elements": [
+      "fixedPieces",
+      "cornerPiece"
+     ],
+     "notes": "Slalom: překážky střídavě vlevo a vpravo. Hlavní předmět: globus.",
+     "difficulty": 0.34,
+     "intensity": 0.7,
+     "kind": "regular",
+     "board": {
+      "hw": 3.49,
+      "hd": 4.79
+     },
+     "greedyMustFail": true,
+     "motif": "Slalom: překážky střídavě vlevo a vpravo"
+    },
+    {
+     "n": 33,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.38,
+     "elements": [
+      "fixedPieces",
+      "cornerPiece"
+     ],
+     "notes": "Hnízdo: shluk malých předmětů, hodně drobných cest. Hlavní předmět: globus.",
+     "difficulty": 0.38,
+     "intensity": 0.8,
+     "kind": "regular",
+     "board": {
+      "hw": 3.53,
+      "hd": 4.85
+     },
+     "greedyMustFail": true,
+     "motif": "Hnízdo: shluk malých předmětů, hodně drobných cest"
+    },
+    {
+     "n": 34,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.63,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Oddech: tři krátké hotové úseky jako schůdky, volný stůl.",
+     "difficulty": 0.22,
+     "intensity": 0.3,
+     "kind": "breather",
+     "board": {
+      "hw": 3.33,
+      "hd": 4.57
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 35,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.41,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Zrcadlo: souměrný stůl. Hlavní předmět: globus.",
+     "difficulty": 0.33,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.47,
+      "hd": 4.77
+     },
+     "greedyMustFail": true,
+     "motif": "Zrcadlo: souměrný stůl"
+    },
+    {
+     "n": 36,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.39,
+     "elements": [
+      "fixedPieces",
+      "cornerPiece"
+     ],
+     "notes": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady. Hlavní předmět: globus.",
+     "difficulty": 0.36,
+     "intensity": 0.75,
+     "kind": "regular",
+     "board": {
+      "hw": 3.51,
+      "hd": 4.82
+     },
+     "greedyMustFail": true,
+     "motif": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady"
+    },
+    {
+     "n": 37,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.37,
+     "elements": [
+      "fixedPieces",
+      "cornerPiece"
+     ],
+     "notes": "Ostrov: velký předmět uprostřed, zvonky kolem. Hlavní předmět: globus.",
+     "difficulty": 0.39,
+     "intensity": 0.85,
+     "kind": "regular",
+     "board": {
+      "hw": 3.55,
+      "hd": 4.88
+     },
+     "greedyMustFail": true,
+     "motif": "Ostrov: velký předmět uprostřed, zvonky kolem"
+    },
+    {
+     "n": 38,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.36,
+     "elements": [
+      "fixedPieces",
+      "cornerPiece"
+     ],
+     "notes": "Hvězda: start uprostřed, zvonky paprskovitě. Hlavní předmět: globus.",
+     "difficulty": 0.41,
+     "intensity": 0.9,
+     "kind": "regular",
+     "board": {
+      "hw": 3.57,
+      "hd": 4.9
+     },
+     "greedyMustFail": true,
+     "motif": "Hvězda: start uprostřed, zvonky paprskovitě"
+    },
+    {
+     "n": 39,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.61,
+     "elements": [
+      "fixedPieces"
+     ],
+     "notes": "Oddech: jedna dlouhá hotová spirála kolem globusu.",
+     "difficulty": 0.25,
+     "intensity": 0.4,
+     "kind": "breather",
+     "board": {
+      "hw": 3.37,
+      "hd": 4.63
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 40,
+     "targets": 5,
+     "obstacles": 5,
+     "branchesMin": 4,
+     "slack": 0.34,
+     "elements": [
+      "fixedPieces",
+      "cornerPiece"
+     ],
+     "notes": "Finále: knihovní labyrint z hotových řad; nejbližší hotová řada je past (vede k psacímu stroji), správná je až druhá, napojená přes úhelník.",
+     "difficulty": 0.44,
+     "intensity": 1.0,
+     "kind": "finale",
+     "board": {
+      "hw": 3.79,
+      "hd": 5.21
+     },
+     "greedyMustFail": true,
+     "motif": "Velké finále světa"
+    }
+   ]
+  },
+  {
+   "id": "dining",
+   "nameEn": "Candlelit Dining Room",
+   "nameCs": "Jídelna při svíčkách",
+   "backdropPrompt": "Photograph of an elegant but homely dining room in the evening, warm candlelight and a glowing pendant lamp, a wooden sideboard with plates and a vase of fresh flowers, soft curtains, a window with blue dusk outside, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "backdropPromptEvening": "Photograph of an elegant but homely dining room in the evening, warm candlelight and a glowing pendant lamp, a wooden sideboard with plates and a vase of fresh flowers, soft curtains, a window with blue dusk outside, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "table": "linen",
+   "tableTexture": "ash_veneer + procedurální lněný ubrus",
+   "decor": [
+    "talíř (nízký kruh, přes něj pád projde)",
+    "svícen se svíčkou (kruh 0,3, vysoký)",
+    "karafa s vodou (kruh 0,35)",
+    "váza s květinami (kruh 0,5)",
+    "složený ubrousek (nízký)",
+    "solnička a pepřenka (malé kruhy)",
+    "vinná sklenka (KŘEHKÁ)",
+    "porcelánová konvička (KŘEHKÁ)"
+   ],
+   "bell": "stříbrný večeřní zvoneček na podstavci",
+   "newElement": "fragile",
+   "secondaryElement": null,
+   "levels": [
+    {
+     "n": 41,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "fragile"
+     ],
+     "notes": "Tutoriál: jedna sklenka přímo v nejkratší cestě; ukázka na začátku: přízračná kostka do sklenky padne, sklenka se zakymácí a zčervená. Hráč ji musí obejít.",
+     "difficulty": 0.09,
+     "intensity": 0.1,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.17,
+      "hd": 4.35
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 42,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "fragile"
+     ],
+     "notes": "Tutoriál: sklenka těsně za zvonkem v ose; řada musí přijít ke zvonku z boku, aby kostka po zásahu nedopadla na sklo.",
+     "difficulty": 0.09,
+     "intensity": 0.15,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.17,
+      "hd": 4.35
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 43,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.43,
+     "elements": [
+      "fragile"
+     ],
+     "notes": "Hvězda: start uprostřed, zvonky paprskovitě. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.29,
+     "intensity": 0.3,
+     "kind": "regular",
+     "board": {
+      "hw": 3.42,
+      "hd": 4.69
+     },
+     "greedyMustFail": false,
+     "motif": "Hvězda: start uprostřed, zvonky paprskovitě"
+    },
+    {
+     "n": 44,
+     "targets": 2,
+     "obstacles": 4,
+     "branchesMin": 1,
+     "slack": 0.41,
+     "elements": [
+      "fragile"
+     ],
+     "notes": "Brána: dvě překážky tvoří úzký průchod. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.32,
+     "intensity": 0.4,
+     "kind": "regular",
+     "board": {
+      "hw": 3.46,
+      "hd": 4.75
+     },
+     "greedyMustFail": false,
+     "motif": "Brána: dvě překážky tvoří úzký průchod"
+    },
+    {
+     "n": 45,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.39,
+     "elements": [
+      "fragile"
+     ],
+     "notes": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.35,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.5,
+      "hd": 4.8
+     },
+     "greedyMustFail": false,
+     "motif": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany"
+    },
+    {
+     "n": 46,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.38,
+     "elements": [
+      "fragile"
+     ],
+     "notes": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.37,
+     "intensity": 0.55,
+     "kind": "regular",
+     "board": {
+      "hw": 3.52,
+      "hd": 4.83
+     },
+     "greedyMustFail": false,
+     "motif": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem"
+    },
+    {
+     "n": 47,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.37,
+     "elements": [
+      "fragile"
+     ],
+     "notes": "Rohy: zvonky v rozích stolu. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.4,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.56,
+      "hd": 4.89
+     },
+     "greedyMustFail": true,
+     "motif": "Rohy: zvonky v rozích stolu"
+    },
+    {
+     "n": 48,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.59,
+     "elements": [
+      "fragile"
+     ],
+     "notes": "Oddech: prostřený stůl, sklenky jen na krajích, široké uličky.",
+     "difficulty": 0.27,
+     "intensity": 0.25,
+     "kind": "breather",
+     "board": {
+      "hw": 3.4,
+      "hd": 4.67
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 49,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.39,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Vějíř: zvonky v oblouku nad startem. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.35,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.5,
+      "hd": 4.8
+     },
+     "greedyMustFail": false,
+     "motif": "Vějíř: zvonky v oblouku nad startem"
+    },
+    {
+     "n": 50,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.37,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.38,
+     "intensity": 0.6,
+     "kind": "regular",
+     "board": {
+      "hw": 3.54,
+      "hd": 4.86
+     },
+     "greedyMustFail": false,
+     "motif": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem"
+    },
+    {
+     "n": 51,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.37,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Šachovnice: předměty v mřížce. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.4,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.56,
+      "hd": 4.89
+     },
+     "greedyMustFail": true,
+     "motif": "Šachovnice: předměty v mřížce"
+    },
+    {
+     "n": 52,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.36,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Chodba: dlouhá ulička mezi řadami předmětů. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.41,
+     "intensity": 0.7,
+     "kind": "regular",
+     "board": {
+      "hw": 3.58,
+      "hd": 4.91
+     },
+     "greedyMustFail": true,
+     "motif": "Chodba: dlouhá ulička mezi řadami předmětů"
+    },
+    {
+     "n": 53,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.34,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Kapsy: zvonky v kapsách tvaru U. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.45,
+     "intensity": 0.8,
+     "kind": "regular",
+     "board": {
+      "hw": 3.62,
+      "hd": 4.97
+     },
+     "greedyMustFail": true,
+     "motif": "Kapsy: zvonky v kapsách tvaru U"
+    },
+    {
+     "n": 54,
+     "targets": 2,
+     "obstacles": 3,
+     "branchesMin": 1,
+     "slack": 0.58,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Oddech: dlouhá tabule se svícny v řadě, sklenky daleko.",
+     "difficulty": 0.29,
+     "intensity": 0.3,
+     "kind": "breather",
+     "board": {
+      "hw": 3.42,
+      "hd": 4.69
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 55,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.37,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Hnízdo: shluk malých předmětů, hodně drobných cest. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.4,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.56,
+      "hd": 4.89
+     },
+     "greedyMustFail": true,
+     "motif": "Hnízdo: shluk malých předmětů, hodně drobných cest"
+    },
+    {
+     "n": 56,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.35,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Klikatice: ostré zatáčky na hraně 34 stupňů. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.43,
+     "intensity": 0.75,
+     "kind": "regular",
+     "board": {
+      "hw": 3.6,
+      "hd": 4.94
+     },
+     "greedyMustFail": true,
+     "motif": "Klikatice: ostré zatáčky na hraně 34 stupňů"
+    },
+    {
+     "n": 57,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.33,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Zrcadlo: souměrný stůl. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.46,
+     "intensity": 0.85,
+     "kind": "regular",
+     "board": {
+      "hw": 3.64,
+      "hd": 5.0
+     },
+     "greedyMustFail": true,
+     "motif": "Zrcadlo: souměrný stůl"
+    },
+    {
+     "n": 58,
+     "targets": 4,
+     "obstacles": 5,
+     "branchesMin": 3,
+     "slack": 0.32,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady. Hlavní předmět: váza s květinami.",
+     "difficulty": 0.48,
+     "intensity": 0.9,
+     "kind": "regular",
+     "board": {
+      "hw": 3.66,
+      "hd": 5.03
+     },
+     "greedyMustFail": true,
+     "motif": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady"
+    },
+    {
+     "n": 59,
+     "targets": 2,
+     "obstacles": 4,
+     "branchesMin": 1,
+     "slack": 0.56,
+     "elements": [
+      "fragile"
+     ],
+     "notes": "Oddech: kulatý stolek (oválný okraj), dva zvonky.",
+     "difficulty": 0.32,
+     "intensity": 0.4,
+     "kind": "breather",
+     "board": {
+      "hw": 3.46,
+      "hd": 4.75
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 60,
+     "targets": 5,
+     "obstacles": 5,
+     "branchesMin": 4,
+     "slack": 0.3,
+     "elements": [
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Finále: slavnostní tabule pro osm, mezi talíři a sklenkami vedou jen klikaté uličky; konec každé větve musí mířit mimo sklo.",
+     "difficulty": 0.51,
+     "intensity": 1.0,
+     "kind": "finale",
+     "board": {
+      "hw": 3.88,
+      "hd": 5.33
+     },
+     "greedyMustFail": true,
+     "motif": "Velké finále světa"
+    }
+   ]
+  },
+  {
+   "id": "nursery",
+   "nameEn": "Playroom",
+   "nameCs": "Dětský pokoj",
+   "backdropPrompt": "Photograph of a bright cheerful children's playroom in soft daylight, pastel walls, a low wooden shelf with toy boxes and plush animals, a teepee tent, a colourful rug, paper garlands, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no faces, no text, no letters, no logos, no table in the foreground, photorealistic",
+   "backdropPromptEvening": "Photograph of a bright cheerful children's playroom in soft daylight, pastel walls, a low wooden shelf with toy boxes and plush animals, a teepee tent, a colourful rug, paper garlands, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no faces, no text, no letters, no logos, no table in the foreground, photorealistic",
+   "table": "painted-white",
+   "tableTexture": "white_planks_clean",
+   "decor": [
+    "dřevěné kostky stavebnice (malé obdélníky, různé barvy)",
+    "hrnek s pastelkami (kruh)",
+    "plyšový medvídek (kruh 0,6, měkký)",
+    "dřevěné autíčko (obdélník, stojí)",
+    "krabice od hry (obdélník)",
+    "kreslicí papír (nízký)",
+    "pyramida z kroužků (kruh)"
+   ],
+   "bell": "barevné dětské zvonky s 1-3 tečkami",
+   "newElement": "orderedBells",
+   "secondaryElement": "doubleBell",
+   "levels": [
+    {
+     "n": 61,
+     "targets": 2,
+     "obstacles": 1,
+     "branchesMin": 1,
+     "slack": 0.6,
+     "elements": [
+      "orderedBells"
+     ],
+     "notes": "Tutoriál: dva zvonky (1 tečka, 2 tečky), ten s jednou tečkou je dál. Nejkratší řešení je zazvoní obráceně; ukázka přehraje špatné pořadí s červeným bliknutím, pak hráč vede k 'dvojce' okliku.",
+     "difficulty": 0.1,
+     "intensity": 0.1,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.19,
+      "hd": 4.38
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 62,
+     "targets": 3,
+     "obstacles": 1,
+     "branchesMin": 2,
+     "slack": 0.6,
+     "elements": [
+      "orderedBells"
+     ],
+     "notes": "Tutoriál: tři zvonky na jedné přímce za sebou ve vějíři; čísla nad zvonky učí, že delší cesta = později.",
+     "difficulty": 0.1,
+     "intensity": 0.15,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.19,
+      "hd": 4.38
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 63,
+     "targets": 2,
+     "obstacles": 4,
+     "branchesMin": 1,
+     "slack": 0.39,
+     "elements": [
+      "orderedBells"
+     ],
+     "notes": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.36,
+     "intensity": 0.3,
+     "kind": "regular",
+     "board": {
+      "hw": 3.51,
+      "hd": 4.81
+     },
+     "greedyMustFail": false,
+     "motif": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady"
+    },
+    {
+     "n": 64,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.37,
+     "elements": [
+      "orderedBells"
+     ],
+     "notes": "Ostrov: velký předmět uprostřed, zvonky kolem. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.39,
+     "intensity": 0.4,
+     "kind": "regular",
+     "board": {
+      "hw": 3.55,
+      "hd": 4.87
+     },
+     "greedyMustFail": false,
+     "motif": "Ostrov: velký předmět uprostřed, zvonky kolem"
+    },
+    {
+     "n": 65,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.35,
+     "elements": [
+      "orderedBells"
+     ],
+     "notes": "Hvězda: start uprostřed, zvonky paprskovitě. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.42,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.59,
+      "hd": 4.93
+     },
+     "greedyMustFail": false,
+     "motif": "Hvězda: start uprostřed, zvonky paprskovitě"
+    },
+    {
+     "n": 66,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.34,
+     "elements": [
+      "orderedBells"
+     ],
+     "notes": "Brána: dvě překážky tvoří úzký průchod. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.44,
+     "intensity": 0.55,
+     "kind": "regular",
+     "board": {
+      "hw": 3.61,
+      "hd": 4.95
+     },
+     "greedyMustFail": false,
+     "motif": "Brána: dvě překážky tvoří úzký průchod"
+    },
+    {
+     "n": 67,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.33,
+     "elements": [
+      "orderedBells"
+     ],
+     "notes": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.47,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.65,
+      "hd": 5.01
+     },
+     "greedyMustFail": true,
+     "motif": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany"
+    },
+    {
+     "n": 68,
+     "targets": 2,
+     "obstacles": 4,
+     "branchesMin": 1,
+     "slack": 0.55,
+     "elements": [
+      "orderedBells"
+     ],
+     "notes": "Oddech: pořadí odpovídá přirozené cestě zleva doprava.",
+     "difficulty": 0.34,
+     "intensity": 0.25,
+     "kind": "breather",
+     "board": {
+      "hw": 3.49,
+      "hd": 4.79
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 69,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.35,
+     "elements": [
+      "orderedBells",
+      "fixedPieces"
+     ],
+     "notes": "Rohy: zvonky v rozích stolu. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.42,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.59,
+      "hd": 4.93
+     },
+     "greedyMustFail": false,
+     "motif": "Rohy: zvonky v rozích stolu"
+    },
+    {
+     "n": 70,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.34,
+     "elements": [
+      "orderedBells",
+      "fragile"
+     ],
+     "notes": "Řeka: šikmý pás předmětů přes celý stůl. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.45,
+     "intensity": 0.6,
+     "kind": "regular",
+     "board": {
+      "hw": 3.63,
+      "hd": 4.98
+     },
+     "greedyMustFail": false,
+     "motif": "Řeka: šikmý pás předmětů přes celý stůl"
+    },
+    {
+     "n": 71,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 3,
+     "slack": 0.33,
+     "elements": [
+      "orderedBells",
+      "doubleBell",
+      "fixedPieces"
+     ],
+     "notes": "Gong poprvé: velký zvon potřebuje dvě větve; ostatní zvonky bez pořadí. Motiv: Vějíř: zvonky v oblouku nad startem.",
+     "difficulty": 0.47,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.65,
+      "hd": 5.01
+     },
+     "greedyMustFail": true,
+     "motif": "Vějíř: zvonky v oblouku nad startem"
+    },
+    {
+     "n": 72,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 3,
+     "slack": 0.32,
+     "elements": [
+      "orderedBells",
+      "doubleBell",
+      "fragile"
+     ],
+     "notes": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.48,
+     "intensity": 0.7,
+     "kind": "regular",
+     "board": {
+      "hw": 3.67,
+      "hd": 5.04
+     },
+     "greedyMustFail": true,
+     "motif": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem"
+    },
+    {
+     "n": 73,
+     "targets": 4,
+     "obstacles": 5,
+     "branchesMin": 4,
+     "slack": 0.3,
+     "elements": [
+      "orderedBells",
+      "doubleBell",
+      "fixedPieces"
+     ],
+     "notes": "Šachovnice: předměty v mřížce. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.52,
+     "intensity": 0.8,
+     "kind": "regular",
+     "board": {
+      "hw": 3.71,
+      "hd": 5.09
+     },
+     "greedyMustFail": true,
+     "motif": "Šachovnice: předměty v mřížce"
+    },
+    {
+     "n": 74,
+     "targets": 2,
+     "obstacles": 4,
+     "branchesMin": 1,
+     "slack": 0.54,
+     "elements": [
+      "orderedBells",
+      "fragile"
+     ],
+     "notes": "Oddech: hrad z kostek uprostřed, zvonky kolem dokola v pořadí ručiček.",
+     "difficulty": 0.36,
+     "intensity": 0.3,
+     "kind": "breather",
+     "board": {
+      "hw": 3.51,
+      "hd": 4.81
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 75,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.33,
+     "elements": [
+      "orderedBells",
+      "fixedPieces",
+      "fragile"
+     ],
+     "notes": "Kapsy: zvonky v kapsách tvaru U. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.47,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.65,
+      "hd": 5.01
+     },
+     "greedyMustFail": true,
+     "motif": "Kapsy: zvonky v kapsách tvaru U"
+    },
+    {
+     "n": 76,
+     "targets": 4,
+     "obstacles": 5,
+     "branchesMin": 4,
+     "slack": 0.31,
+     "elements": [
+      "orderedBells",
+      "doubleBell",
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Slalom: překážky střídavě vlevo a vpravo. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.5,
+     "intensity": 0.75,
+     "kind": "regular",
+     "board": {
+      "hw": 3.69,
+      "hd": 5.06
+     },
+     "greedyMustFail": true,
+     "motif": "Slalom: překážky střídavě vlevo a vpravo"
+    },
+    {
+     "n": 77,
+     "targets": 4,
+     "obstacles": 5,
+     "branchesMin": 4,
+     "slack": 0.29,
+     "elements": [
+      "orderedBells",
+      "doubleBell",
+      "fixedPieces",
+      "fragile"
+     ],
+     "notes": "Hnízdo: shluk malých předmětů, hodně drobných cest. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.53,
+     "intensity": 0.85,
+     "kind": "regular",
+     "board": {
+      "hw": 3.73,
+      "hd": 5.12
+     },
+     "greedyMustFail": true,
+     "motif": "Hnízdo: shluk malých předmětů, hodně drobných cest"
+    },
+    {
+     "n": 78,
+     "targets": 4,
+     "obstacles": 5,
+     "branchesMin": 4,
+     "slack": 0.28,
+     "elements": [
+      "orderedBells",
+      "doubleBell",
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Klikatice: ostré zatáčky na hraně 34 stupňů. Hlavní předmět: pyramida z kroužků.",
+     "difficulty": 0.55,
+     "intensity": 0.9,
+     "kind": "regular",
+     "board": {
+      "hw": 3.75,
+      "hd": 5.15
+     },
+     "greedyMustFail": true,
+     "motif": "Klikatice: ostré zatáčky na hraně 34 stupňů"
+    },
+    {
+     "n": 79,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 2,
+     "slack": 0.52,
+     "elements": [
+      "orderedBells"
+     ],
+     "notes": "Oddech: dva zvonky v pořadí, hodně místa.",
+     "difficulty": 0.39,
+     "intensity": 0.4,
+     "kind": "breather",
+     "board": {
+      "hw": 3.55,
+      "hd": 4.87
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 80,
+     "targets": 5,
+     "obstacles": 6,
+     "branchesMin": 5,
+     "slack": 0.27,
+     "elements": [
+      "orderedBells",
+      "doubleBell",
+      "fixedPieces",
+      "fragile"
+     ],
+     "notes": "Finále: čtyři zvonky v pořadí 1-4 rozházené tak, že 4 je nejblíž startu; jedna dlouhá oklika kolem hradu z kostek a gong na konci.",
+     "difficulty": 0.58,
+     "intensity": 1.0,
+     "kind": "finale",
+     "board": {
+      "hw": 3.97,
+      "hd": 5.45
+     },
+     "greedyMustFail": true,
+     "motif": "Velké finále světa"
+    }
+   ]
+  },
+  {
+   "id": "workshop",
+   "nameEn": "Workshop",
+   "nameCs": "Dílna",
+   "backdropPrompt": "Photograph of a cozy home woodworking workshop in warm afternoon light, a pegboard wall with neatly hung hand tools, wooden shelves with jars of screws, a small window, sawdust in the light beams, an old radio, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no power tools running, no workbench in the foreground, photorealistic",
+   "backdropPromptEvening": "Photograph of a cozy home woodworking workshop in warm afternoon light, a pegboard wall with neatly hung hand tools, wooden shelves with jars of screws, a small window, sawdust in the light beams, an old radio, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no power tools running, no workbench in the foreground, photorealistic",
+   "table": "worn-wood",
+   "tableTexture": "fine_grained_wood",
+   "decor": [
+    "plechovka od barvy (kruh 0,45)",
+    "svěrák (obdélník, vysoký)",
+    "krabička se šrouby (obdélník)",
+    "dřevěné hranoly (dlouhé natočené obdélníky)",
+    "svinovací metr (kruh)",
+    "klubko provázku (kruh)",
+    "hoblík (natočený obdélník)"
+   ],
+   "bell": "cyklistický zvonek na podstavci",
+   "newElement": "switchGate",
+   "secondaryElement": null,
+   "levels": [
+    {
+     "n": 81,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 1,
+     "slack": 0.6,
+     "elements": [
+      "switchGate"
+     ],
+     "notes": "Tutoriál: závora přímo v cestě, spínač kousek vedle startu. Ukázka: řada bez spínače se o závoru opře. Hráč vede krátkou větev ke spínači a pak dlouhou k závoře.",
+     "difficulty": 0.12,
+     "intensity": 0.1,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.21,
+      "hd": 4.41
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 82,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 1,
+     "slack": 0.6,
+     "elements": [
+      "switchGate"
+     ],
+     "notes": "Tutoriál: spínač je daleko; větev ke spínači musí být kratší než ta k závoře, takže vede přímo a cesta k zvonku se musí protáhnout okolo hranolů.",
+     "difficulty": 0.12,
+     "intensity": 0.15,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.21,
+      "hd": 4.41
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 83,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 3,
+     "slack": 0.35,
+     "elements": [
+      "switchGate"
+     ],
+     "notes": "Klikatice: ostré zatáčky na hraně 34 stupňů. Hlavní předmět: svěrák.",
+     "difficulty": 0.43,
+     "intensity": 0.3,
+     "kind": "regular",
+     "board": {
+      "hw": 3.6,
+      "hd": 4.94
+     },
+     "greedyMustFail": false,
+     "motif": "Klikatice: ostré zatáčky na hraně 34 stupňů"
+    },
+    {
+     "n": 84,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 3,
+     "slack": 0.33,
+     "elements": [
+      "switchGate"
+     ],
+     "notes": "Zrcadlo: souměrný stůl. Hlavní předmět: svěrák.",
+     "difficulty": 0.46,
+     "intensity": 0.4,
+     "kind": "regular",
+     "board": {
+      "hw": 3.64,
+      "hd": 4.99
+     },
+     "greedyMustFail": false,
+     "motif": "Zrcadlo: souměrný stůl"
+    },
+    {
+     "n": 85,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 3,
+     "slack": 0.31,
+     "elements": [
+      "switchGate"
+     ],
+     "notes": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady. Hlavní předmět: svěrák.",
+     "difficulty": 0.49,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.68,
+      "hd": 5.05
+     },
+     "greedyMustFail": false,
+     "motif": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady"
+    },
+    {
+     "n": 86,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 3,
+     "slack": 0.31,
+     "elements": [
+      "switchGate"
+     ],
+     "notes": "Ostrov: velký předmět uprostřed, zvonky kolem. Hlavní předmět: svěrák.",
+     "difficulty": 0.51,
+     "intensity": 0.55,
+     "kind": "regular",
+     "board": {
+      "hw": 3.7,
+      "hd": 5.07
+     },
+     "greedyMustFail": false,
+     "motif": "Ostrov: velký předmět uprostřed, zvonky kolem"
+    },
+    {
+     "n": 87,
+     "targets": 4,
+     "obstacles": 5,
+     "branchesMin": 4,
+     "slack": 0.29,
+     "elements": [
+      "switchGate"
+     ],
+     "notes": "Hvězda: start uprostřed, zvonky paprskovitě. Hlavní předmět: svěrák.",
+     "difficulty": 0.54,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.74,
+      "hd": 5.13
+     },
+     "greedyMustFail": true,
+     "motif": "Hvězda: start uprostřed, zvonky paprskovitě"
+    },
+    {
+     "n": 88,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 3,
+     "slack": 0.51,
+     "elements": [
+      "switchGate"
+     ],
+     "notes": "Oddech: spínač u startu, široká brána.",
+     "difficulty": 0.41,
+     "intensity": 0.25,
+     "kind": "breather",
+     "board": {
+      "hw": 3.58,
+      "hd": 4.91
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 89,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 3,
+     "slack": 0.31,
+     "elements": [
+      "switchGate",
+      "fragile"
+     ],
+     "notes": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany. Hlavní předmět: svěrák.",
+     "difficulty": 0.49,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.68,
+      "hd": 5.05
+     },
+     "greedyMustFail": false,
+     "motif": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany"
+    },
+    {
+     "n": 90,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 3,
+     "slack": 0.3,
+     "elements": [
+      "switchGate",
+      "fragile"
+     ],
+     "notes": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem. Hlavní předmět: svěrák.",
+     "difficulty": 0.52,
+     "intensity": 0.6,
+     "kind": "regular",
+     "board": {
+      "hw": 3.72,
+      "hd": 5.1
+     },
+     "greedyMustFail": false,
+     "motif": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem"
+    },
+    {
+     "n": 91,
+     "targets": 4,
+     "obstacles": 5,
+     "branchesMin": 4,
+     "slack": 0.29,
+     "elements": [
+      "switchGate",
+      "fragile"
+     ],
+     "notes": "Rohy: zvonky v rozích stolu. Hlavní předmět: svěrák.",
+     "difficulty": 0.54,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.74,
+      "hd": 5.13
+     },
+     "greedyMustFail": true,
+     "motif": "Rohy: zvonky v rozích stolu"
+    },
+    {
+     "n": 92,
+     "targets": 4,
+     "obstacles": 5,
+     "branchesMin": 4,
+     "slack": 0.28,
+     "elements": [
+      "switchGate",
+      "fragile"
+     ],
+     "notes": "Řeka: šikmý pás předmětů přes celý stůl. Hlavní předmět: svěrák.",
+     "difficulty": 0.55,
+     "intensity": 0.7,
+     "kind": "regular",
+     "board": {
+      "hw": 3.76,
+      "hd": 5.16
+     },
+     "greedyMustFail": true,
+     "motif": "Řeka: šikmý pás předmětů přes celý stůl"
+    },
+    {
+     "n": 93,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 4,
+     "slack": 0.27,
+     "elements": [
+      "switchGate",
+      "fragile"
+     ],
+     "notes": "Vějíř: zvonky v oblouku nad startem. Hlavní předmět: svěrák.",
+     "difficulty": 0.59,
+     "intensity": 0.8,
+     "kind": "regular",
+     "board": {
+      "hw": 3.8,
+      "hd": 5.21
+     },
+     "greedyMustFail": true,
+     "motif": "Vějíř: zvonky v oblouku nad startem"
+    },
+    {
+     "n": 94,
+     "targets": 3,
+     "obstacles": 4,
+     "branchesMin": 3,
+     "slack": 0.5,
+     "elements": [
+      "switchGate",
+      "fragile"
+     ],
+     "notes": "Oddech: dvě závory na jednom spínači v řadě za sebou.",
+     "difficulty": 0.43,
+     "intensity": 0.3,
+     "kind": "breather",
+     "board": {
+      "hw": 3.6,
+      "hd": 4.94
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 95,
+     "targets": 4,
+     "obstacles": 5,
+     "branchesMin": 4,
+     "slack": 0.29,
+     "elements": [
+      "switchGate",
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Šachovnice: předměty v mřížce. Hlavní předmět: svěrák.",
+     "difficulty": 0.54,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.74,
+      "hd": 5.13
+     },
+     "greedyMustFail": true,
+     "motif": "Šachovnice: předměty v mřížce"
+    },
+    {
+     "n": 96,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 4,
+     "slack": 0.27,
+     "elements": [
+      "switchGate",
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Chodba: dlouhá ulička mezi řadami předmětů. Hlavní předmět: svěrák.",
+     "difficulty": 0.57,
+     "intensity": 0.75,
+     "kind": "regular",
+     "board": {
+      "hw": 3.78,
+      "hd": 5.18
+     },
+     "greedyMustFail": true,
+     "motif": "Chodba: dlouhá ulička mezi řadami předmětů"
+    },
+    {
+     "n": 97,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 4,
+     "slack": 0.26,
+     "elements": [
+      "switchGate",
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Kapsy: zvonky v kapsách tvaru U. Hlavní předmět: svěrák.",
+     "difficulty": 0.6,
+     "intensity": 0.85,
+     "kind": "regular",
+     "board": {
+      "hw": 3.82,
+      "hd": 5.24
+     },
+     "greedyMustFail": true,
+     "motif": "Kapsy: zvonky v kapsách tvaru U"
+    },
+    {
+     "n": 98,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 4,
+     "slack": 0.25,
+     "elements": [
+      "switchGate",
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Slalom: překážky střídavě vlevo a vpravo. Hlavní předmět: svěrák.",
+     "difficulty": 0.62,
+     "intensity": 0.9,
+     "kind": "regular",
+     "board": {
+      "hw": 3.84,
+      "hd": 5.27
+     },
+     "greedyMustFail": true,
+     "motif": "Slalom: překážky střídavě vlevo a vpravo"
+    },
+    {
+     "n": 99,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 3,
+     "slack": 0.48,
+     "elements": [
+      "switchGate"
+     ],
+     "notes": "Oddech: jedna závora, hodně místa, hezký průhled mezi nástroji.",
+     "difficulty": 0.46,
+     "intensity": 0.4,
+     "kind": "breather",
+     "board": {
+      "hw": 3.64,
+      "hd": 4.99
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 100,
+     "targets": 5,
+     "obstacles": 6,
+     "branchesMin": 5,
+     "slack": 0.23,
+     "elements": [
+      "switchGate",
+      "fragile",
+      "orderedBells"
+     ],
+     "notes": "Finále: dvě závory, dva spínače, z nichž jeden je za první závorou; pořadí otevírání je jediné správné.",
+     "difficulty": 0.65,
+     "intensity": 1.0,
+     "kind": "finale",
+     "board": {
+      "hw": 4.06,
+      "hd": 5.57
+     },
+     "greedyMustFail": true,
+     "motif": "Velké finále světa"
+    }
+   ]
+  },
+  {
+   "id": "conservatory",
+   "nameEn": "Winter Garden",
+   "nameCs": "Zimní zahrada",
+   "backdropPrompt": "Photograph of a sunny glass conservatory full of green plants, terracotta pots, hanging ferns, a rattan chair, white window frames with soft daylight pouring in, a watering can on the floor, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, fresh, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "backdropPromptEvening": "Photograph of a sunny glass conservatory full of green plants, terracotta pots, hanging ferns, a rattan chair, white window frames with soft daylight pouring in, a watering can on the floor, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, fresh, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "table": "bamboo",
+   "tableTexture": "bamboo_veneer",
+   "decor": [
+    "terakotový květináč (kruh 0,4-0,7)",
+    "konvička na zalévání (natočený obdélník)",
+    "sazenice v plata (obdélník)",
+    "kaktus (malý kruh)",
+    "oblázky v misce (kruh)",
+    "zahradnické rukavice (nízké)",
+    "pytlík se semínky (nízký)"
+   ],
+   "bell": "dva zvonky spojené jutovým provázkem s mašlí",
+   "newElement": "syncPair",
+   "secondaryElement": null,
+   "levels": [
+    {
+     "n": 101,
+     "targets": 2,
+     "obstacles": 1,
+     "branchesMin": 1,
+     "slack": 0.6,
+     "elements": [
+      "syncPair"
+     ],
+     "notes": "Tutoriál: dvojzvonek souměrně vlevo a vpravo od startu; dvě stejně dlouhé větve, ukázka nechá jednu kratší a provázek zčervená.",
+     "difficulty": 0.14,
+     "intensity": 0.1,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.23,
+      "hd": 4.44
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 102,
+     "targets": 2,
+     "obstacles": 1,
+     "branchesMin": 1,
+     "slack": 0.6,
+     "elements": [
+      "syncPair"
+     ],
+     "notes": "Tutoriál: jeden ze dvojice je blíž; hráč musí kratší větev protáhnout obloukem (čísla nad zvonky musí být stejná +-2).",
+     "difficulty": 0.14,
+     "intensity": 0.15,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.23,
+      "hd": 4.44
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 103,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.31,
+     "elements": [
+      "syncPair"
+     ],
+     "notes": "Slalom: překážky střídavě vlevo a vpravo. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.5,
+     "intensity": 0.3,
+     "kind": "regular",
+     "board": {
+      "hw": 3.68,
+      "hd": 5.06
+     },
+     "greedyMustFail": false,
+     "motif": "Slalom: překážky střídavě vlevo a vpravo"
+    },
+    {
+     "n": 104,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.29,
+     "elements": [
+      "syncPair"
+     ],
+     "notes": "Hnízdo: shluk malých předmětů, hodně drobných cest. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.53,
+     "intensity": 0.4,
+     "kind": "regular",
+     "board": {
+      "hw": 3.73,
+      "hd": 5.11
+     },
+     "greedyMustFail": false,
+     "motif": "Hnízdo: shluk malých předmětů, hodně drobných cest"
+    },
+    {
+     "n": 105,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.28,
+     "elements": [
+      "syncPair"
+     ],
+     "notes": "Klikatice: ostré zatáčky na hraně 34 stupňů. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.56,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.77,
+      "hd": 5.17
+     },
+     "greedyMustFail": false,
+     "motif": "Klikatice: ostré zatáčky na hraně 34 stupňů"
+    },
+    {
+     "n": 106,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.27,
+     "elements": [
+      "syncPair"
+     ],
+     "notes": "Zrcadlo: souměrný stůl. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.58,
+     "intensity": 0.55,
+     "kind": "regular",
+     "board": {
+      "hw": 3.79,
+      "hd": 5.19
+     },
+     "greedyMustFail": false,
+     "motif": "Zrcadlo: souměrný stůl"
+    },
+    {
+     "n": 107,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.25,
+     "elements": [
+      "syncPair"
+     ],
+     "notes": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.61,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.83,
+      "hd": 5.25
+     },
+     "greedyMustFail": true,
+     "motif": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady"
+    },
+    {
+     "n": 108,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.47,
+     "elements": [
+      "syncPair"
+     ],
+     "notes": "Oddech: dvojzvonek ve stejné vzdálenosti, květináče jen po krajích.",
+     "difficulty": 0.48,
+     "intensity": 0.25,
+     "kind": "breather",
+     "board": {
+      "hw": 3.66,
+      "hd": 5.03
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 109,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.28,
+     "elements": [
+      "syncPair",
+      "fixedPieces"
+     ],
+     "notes": "Hvězda: start uprostřed, zvonky paprskovitě. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.56,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.77,
+      "hd": 5.17
+     },
+     "greedyMustFail": false,
+     "motif": "Hvězda: start uprostřed, zvonky paprskovitě"
+    },
+    {
+     "n": 110,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 4,
+     "slack": 0.26,
+     "elements": [
+      "syncPair",
+      "switchGate"
+     ],
+     "notes": "Brána: dvě překážky tvoří úzký průchod. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.59,
+     "intensity": 0.6,
+     "kind": "regular",
+     "board": {
+      "hw": 3.81,
+      "hd": 5.22
+     },
+     "greedyMustFail": false,
+     "motif": "Brána: dvě překážky tvoří úzký průchod"
+    },
+    {
+     "n": 111,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.25,
+     "elements": [
+      "syncPair",
+      "orderedBells"
+     ],
+     "notes": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.61,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.83,
+      "hd": 5.25
+     },
+     "greedyMustFail": true,
+     "motif": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany"
+    },
+    {
+     "n": 112,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.25,
+     "elements": [
+      "syncPair",
+      "fragile"
+     ],
+     "notes": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.62,
+     "intensity": 0.7,
+     "kind": "regular",
+     "board": {
+      "hw": 3.85,
+      "hd": 5.28
+     },
+     "greedyMustFail": true,
+     "motif": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem"
+    },
+    {
+     "n": 113,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.23,
+     "elements": [
+      "syncPair",
+      "fixedPieces"
+     ],
+     "notes": "Rohy: zvonky v rozích stolu. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.66,
+     "intensity": 0.8,
+     "kind": "regular",
+     "board": {
+      "hw": 3.89,
+      "hd": 5.33
+     },
+     "greedyMustFail": true,
+     "motif": "Rohy: zvonky v rozích stolu"
+    },
+    {
+     "n": 114,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.46,
+     "elements": [
+      "syncPair",
+      "fragile"
+     ],
+     "notes": "Oddech: jeden obyčejný zvonek a jeden dvojzvonek, volný stůl.",
+     "difficulty": 0.5,
+     "intensity": 0.3,
+     "kind": "breather",
+     "board": {
+      "hw": 3.68,
+      "hd": 5.06
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 115,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 4,
+     "slack": 0.25,
+     "elements": [
+      "syncPair",
+      "orderedBells",
+      "switchGate"
+     ],
+     "notes": "Vějíř: zvonky v oblouku nad startem. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.61,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.83,
+      "hd": 5.25
+     },
+     "greedyMustFail": true,
+     "motif": "Vějíř: zvonky v oblouku nad startem"
+    },
+    {
+     "n": 116,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.24,
+     "elements": [
+      "syncPair",
+      "fragile",
+      "orderedBells"
+     ],
+     "notes": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.64,
+     "intensity": 0.75,
+     "kind": "regular",
+     "board": {
+      "hw": 3.87,
+      "hd": 5.31
+     },
+     "greedyMustFail": true,
+     "motif": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem"
+    },
+    {
+     "n": 117,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.23,
+     "elements": [
+      "syncPair",
+      "fixedPieces",
+      "fragile"
+     ],
+     "notes": "Šachovnice: předměty v mřížce. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.67,
+     "intensity": 0.85,
+     "kind": "regular",
+     "board": {
+      "hw": 3.91,
+      "hd": 5.36
+     },
+     "greedyMustFail": true,
+     "motif": "Šachovnice: předměty v mřížce"
+    },
+    {
+     "n": 118,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 4,
+     "slack": 0.22,
+     "elements": [
+      "syncPair",
+      "switchGate",
+      "fixedPieces"
+     ],
+     "notes": "Chodba: dlouhá ulička mezi řadami předmětů. Hlavní předmět: velký kapradinový květináč.",
+     "difficulty": 0.69,
+     "intensity": 0.9,
+     "kind": "regular",
+     "board": {
+      "hw": 3.93,
+      "hd": 5.39
+     },
+     "greedyMustFail": true,
+     "motif": "Chodba: dlouhá ulička mezi řadami předmětů"
+    },
+    {
+     "n": 119,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.44,
+     "elements": [
+      "syncPair"
+     ],
+     "notes": "Oddech: souměrná cesta kolem velkého květináče.",
+     "difficulty": 0.53,
+     "intensity": 0.4,
+     "kind": "breather",
+     "board": {
+      "hw": 3.73,
+      "hd": 5.11
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 120,
+     "targets": 6,
+     "obstacles": 7,
+     "branchesMin": 6,
+     "slack": 0.2,
+     "elements": [
+      "syncPair",
+      "orderedBells",
+      "switchGate"
+     ],
+     "notes": "Finále: dva dvojzvonky, které nesdílejí stranu stolu, a úzké hrdlo mezi květináči; vyrovnání délky stojí skoro celou rezervu.",
+     "difficulty": 0.72,
+     "intensity": 1.0,
+     "kind": "finale",
+     "board": {
+      "hw": 4.15,
+      "hd": 5.69
+     },
+     "greedyMustFail": true,
+     "motif": "Velké finále světa"
+    }
+   ]
+  },
+  {
+   "id": "cafe",
+   "nameEn": "Corner Café",
+   "nameCs": "Kavárna na rohu",
+   "backdropPrompt": "Photograph of a small charming corner café interior in the morning, a wooden counter with a pastry display and an espresso machine, chalkboard-style frames without readable writing, pendant lights, plants, big windows with soft daylight, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "backdropPromptEvening": "Photograph of a small charming corner café interior in the morning, a wooden counter with a pastry display and an espresso machine, chalkboard-style frames without readable writing, pendant lights, plants, big windows with soft daylight, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "table": "marble",
+   "tableTexture": "marble_01",
+   "decor": [
+    "šálek s podšálkem (kruh 0,4)",
+    "cukřenka (kruh)",
+    "mlýnek na kávu (obdélník)",
+    "tác s croissanty (natočený obdélník, nízký)",
+    "skleněný poklop s dortem (KŘEHKÝ, ze 3. světa)",
+    "konvička na mléko (kruh)",
+    "kostičky cukru (malé)"
+   ],
+   "bell": "kavárenský zvonek na pult",
+   "newElement": "marbleRun",
+   "secondaryElement": null,
+   "levels": [
+    {
+     "n": 121,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "marbleRun"
+     ],
+     "notes": "Tutoriál: zvonek je za dlouhou zídkou z tácu a mlýnku, jediná cesta vede kuličkovou dráhou přes ni. Ukázka: kostka ťukne do páčky, kulička sjede, shodí řadu za zídkou.",
+     "difficulty": 0.16,
+     "intensity": 0.1,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.26,
+      "hd": 4.47
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 122,
+     "targets": 2,
+     "obstacles": 1,
+     "branchesMin": 1,
+     "slack": 0.6,
+     "elements": [
+      "marbleRun"
+     ],
+     "notes": "Tutoriál: dva zvonky, ke kterým se cesty kvůli tácům musí překřížit (levá cesta vede k pravému zvonku); křížení jde jen pod dráhou.",
+     "difficulty": 0.16,
+     "intensity": 0.15,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.26,
+      "hd": 4.47
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 123,
+     "targets": 3,
+     "obstacles": 6,
+     "branchesMin": 2,
+     "slack": 0.28,
+     "elements": [
+      "marbleRun"
+     ],
+     "notes": "Chodba: dlouhá ulička mezi řadami předmětů. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.57,
+     "intensity": 0.3,
+     "kind": "regular",
+     "board": {
+      "hw": 3.77,
+      "hd": 5.18
+     },
+     "greedyMustFail": false,
+     "motif": "Chodba: dlouhá ulička mezi řadami předmětů"
+    },
+    {
+     "n": 124,
+     "targets": 3,
+     "obstacles": 6,
+     "branchesMin": 2,
+     "slack": 0.26,
+     "elements": [
+      "marbleRun"
+     ],
+     "notes": "Kapsy: zvonky v kapsách tvaru U. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.6,
+     "intensity": 0.4,
+     "kind": "regular",
+     "board": {
+      "hw": 3.81,
+      "hd": 5.23
+     },
+     "greedyMustFail": false,
+     "motif": "Kapsy: zvonky v kapsách tvaru U"
+    },
+    {
+     "n": 125,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.24,
+     "elements": [
+      "marbleRun"
+     ],
+     "notes": "Slalom: překážky střídavě vlevo a vpravo. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.63,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.85,
+      "hd": 5.29
+     },
+     "greedyMustFail": false,
+     "motif": "Slalom: překážky střídavě vlevo a vpravo"
+    },
+    {
+     "n": 126,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.24,
+     "elements": [
+      "marbleRun"
+     ],
+     "notes": "Hnízdo: shluk malých předmětů, hodně drobných cest. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.65,
+     "intensity": 0.55,
+     "kind": "regular",
+     "board": {
+      "hw": 3.87,
+      "hd": 5.32
+     },
+     "greedyMustFail": false,
+     "motif": "Hnízdo: shluk malých předmětů, hodně drobných cest"
+    },
+    {
+     "n": 127,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.22,
+     "elements": [
+      "marbleRun"
+     ],
+     "notes": "Klikatice: ostré zatáčky na hraně 34 stupňů. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.68,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.91,
+      "hd": 5.37
+     },
+     "greedyMustFail": true,
+     "motif": "Klikatice: ostré zatáčky na hraně 34 stupňů"
+    },
+    {
+     "n": 128,
+     "targets": 3,
+     "obstacles": 5,
+     "branchesMin": 2,
+     "slack": 0.43,
+     "elements": [
+      "marbleRun"
+     ],
+     "notes": "Oddech: dráha jako vyhlídková horská dráha přes celý stůl, jeden zvonek.",
+     "difficulty": 0.55,
+     "intensity": 0.25,
+     "kind": "breather",
+     "board": {
+      "hw": 3.75,
+      "hd": 5.15
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 129,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 4,
+     "slack": 0.24,
+     "elements": [
+      "marbleRun",
+      "switchGate"
+     ],
+     "notes": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.63,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.85,
+      "hd": 5.29
+     },
+     "greedyMustFail": false,
+     "motif": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady"
+    },
+    {
+     "n": 130,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.23,
+     "elements": [
+      "marbleRun",
+      "fragile"
+     ],
+     "notes": "Ostrov: velký předmět uprostřed, zvonky kolem. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.66,
+     "intensity": 0.6,
+     "kind": "regular",
+     "board": {
+      "hw": 3.89,
+      "hd": 5.34
+     },
+     "greedyMustFail": false,
+     "motif": "Ostrov: velký předmět uprostřed, zvonky kolem"
+    },
+    {
+     "n": 131,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.22,
+     "elements": [
+      "marbleRun",
+      "syncPair"
+     ],
+     "notes": "Hvězda: start uprostřed, zvonky paprskovitě. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.68,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.91,
+      "hd": 5.37
+     },
+     "greedyMustFail": true,
+     "motif": "Hvězda: start uprostřed, zvonky paprskovitě"
+    },
+    {
+     "n": 132,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.22,
+     "elements": [
+      "marbleRun",
+      "orderedBells"
+     ],
+     "notes": "Brána: dvě překážky tvoří úzký průchod. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.69,
+     "intensity": 0.7,
+     "kind": "regular",
+     "board": {
+      "hw": 3.93,
+      "hd": 5.4
+     },
+     "greedyMustFail": true,
+     "motif": "Brána: dvě překážky tvoří úzký průchod"
+    },
+    {
+     "n": 133,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.2,
+     "elements": [
+      "marbleRun",
+      "fixedPieces"
+     ],
+     "notes": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.73,
+     "intensity": 0.8,
+     "kind": "regular",
+     "board": {
+      "hw": 3.97,
+      "hd": 5.45
+     },
+     "greedyMustFail": true,
+     "motif": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany"
+    },
+    {
+     "n": 134,
+     "targets": 3,
+     "obstacles": 6,
+     "branchesMin": 2,
+     "slack": 0.43,
+     "elements": [
+      "marbleRun",
+      "fragile"
+     ],
+     "notes": "Oddech: dvě krátké dráhy, volno.",
+     "difficulty": 0.57,
+     "intensity": 0.3,
+     "kind": "breather",
+     "board": {
+      "hw": 3.77,
+      "hd": 5.18
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 135,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.22,
+     "elements": [
+      "marbleRun",
+      "fragile"
+     ],
+     "notes": "Rohy: zvonky v rozích stolu. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.68,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 3.91,
+      "hd": 5.37
+     },
+     "greedyMustFail": true,
+     "motif": "Rohy: zvonky v rozích stolu"
+    },
+    {
+     "n": 136,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.21,
+     "elements": [
+      "marbleRun",
+      "syncPair"
+     ],
+     "notes": "Řeka: šikmý pás předmětů přes celý stůl. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.71,
+     "intensity": 0.75,
+     "kind": "regular",
+     "board": {
+      "hw": 3.95,
+      "hd": 5.43
+     },
+     "greedyMustFail": true,
+     "motif": "Řeka: šikmý pás předmětů přes celý stůl"
+    },
+    {
+     "n": 137,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.2,
+     "elements": [
+      "marbleRun",
+      "orderedBells"
+     ],
+     "notes": "Vějíř: zvonky v oblouku nad startem. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.74,
+     "intensity": 0.85,
+     "kind": "regular",
+     "board": {
+      "hw": 3.99,
+      "hd": 5.48
+     },
+     "greedyMustFail": true,
+     "motif": "Vějíř: zvonky v oblouku nad startem"
+    },
+    {
+     "n": 138,
+     "targets": 5,
+     "obstacles": 7,
+     "branchesMin": 4,
+     "slack": 0.19,
+     "elements": [
+      "marbleRun",
+      "fixedPieces"
+     ],
+     "notes": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem. Hlavní předmět: dortový poklop.",
+     "difficulty": 0.76,
+     "intensity": 0.9,
+     "kind": "regular",
+     "board": {
+      "hw": 4.02,
+      "hd": 5.51
+     },
+     "greedyMustFail": true,
+     "motif": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem"
+    },
+    {
+     "n": 139,
+     "targets": 3,
+     "obstacles": 6,
+     "branchesMin": 2,
+     "slack": 0.41,
+     "elements": [
+      "marbleRun"
+     ],
+     "notes": "Oddech: spirálová dráha kolem dortu.",
+     "difficulty": 0.6,
+     "intensity": 0.4,
+     "kind": "breather",
+     "board": {
+      "hw": 3.81,
+      "hd": 5.23
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 140,
+     "targets": 6,
+     "obstacles": 7,
+     "branchesMin": 7,
+     "slack": 0.18,
+     "elements": [
+      "marbleRun",
+      "switchGate",
+      "syncPair"
+     ],
+     "notes": "Finále: dvě dráhy, dvojzvonek a závora: pomalá kulička zpozdí jednu větev, druhá ji musí počkat oklikou, a spínač závory leží až za první dráhou.",
+     "difficulty": 0.79,
+     "intensity": 1.0,
+     "kind": "finale",
+     "board": {
+      "hw": 4.24,
+      "hd": 5.81
+     },
+     "greedyMustFail": true,
+     "motif": "Velké finále světa"
+    }
+   ]
+  },
+  {
+   "id": "music",
+   "nameEn": "Music Salon",
+   "nameCs": "Hudební salon",
+   "backdropPrompt": "Photograph of an elegant home music salon in warm evening lamplight, a black grand piano in the background, a cello on a stand, framed sheet music on the wall without readable notes, velvet curtains, a crystal chandelier glowing softly, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "backdropPromptEvening": "Photograph of an elegant home music salon in warm evening lamplight, a black grand piano in the background, a cello on a stand, framed sheet music on the wall without readable notes, velvet curtains, a crystal chandelier glowing softly, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "table": "black-oak",
+   "tableTexture": "black_oak_veneer",
+   "decor": [
+    "metronom (vysoký, malý obdélník)",
+    "rozevřené noty (nízké, jen dekor)",
+    "svícen (kruh)",
+    "pouzdro na housle (dlouhý natočený obdélník)",
+    "ladička v pouzdře (nízká)",
+    "mosazná hrací skříňka (obdélník)",
+    "vytažená vložka stolu = SPÁRA"
+   ],
+   "bell": "orchestrální zvonek na stojánku",
+   "newElement": "giantDomino",
+   "secondaryElement": "gap",
+   "levels": [
+    {
+     "n": 141,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "giantDomino",
+      "gap"
+     ],
+     "notes": "Tutoriál: obří kostka stojí před spárou ve stole; hráč k ní dovede řadu, obří kostka spáru přepadne a shodí řadu za ní. Ukázka: obyčejná kostka spáru nepřeskočí.",
+     "difficulty": 0.17,
+     "intensity": 0.1,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.28,
+      "hd": 4.5
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 142,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "giantDomino"
+     ],
+     "notes": "Tutoriál: obří kostka přepadne nízké noty a rozezvoní zvonek 2 jednotky daleko.",
+     "difficulty": 0.17,
+     "intensity": 0.15,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.28,
+      "hd": 4.5
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 143,
+     "targets": 3,
+     "obstacles": 6,
+     "branchesMin": 2,
+     "slack": 0.24,
+     "elements": [
+      "giantDomino"
+     ],
+     "notes": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.64,
+     "intensity": 0.3,
+     "kind": "regular",
+     "board": {
+      "hw": 3.86,
+      "hd": 5.3
+     },
+     "greedyMustFail": false,
+     "motif": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem"
+    },
+    {
+     "n": 144,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.23,
+     "elements": [
+      "giantDomino"
+     ],
+     "notes": "Šachovnice: předměty v mřížce. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.67,
+     "intensity": 0.4,
+     "kind": "regular",
+     "board": {
+      "hw": 3.9,
+      "hd": 5.35
+     },
+     "greedyMustFail": false,
+     "motif": "Šachovnice: předměty v mřížce"
+    },
+    {
+     "n": 145,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.21,
+     "elements": [
+      "giantDomino",
+      "gap"
+     ],
+     "notes": "Chodba: dlouhá ulička mezi řadami předmětů. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.7,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.94,
+      "hd": 5.41
+     },
+     "greedyMustFail": false,
+     "motif": "Chodba: dlouhá ulička mezi řadami předmětů"
+    },
+    {
+     "n": 146,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.21,
+     "elements": [
+      "giantDomino",
+      "gap"
+     ],
+     "notes": "Kapsy: zvonky v kapsách tvaru U. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.72,
+     "intensity": 0.55,
+     "kind": "regular",
+     "board": {
+      "hw": 3.96,
+      "hd": 5.44
+     },
+     "greedyMustFail": false,
+     "motif": "Kapsy: zvonky v kapsách tvaru U"
+    },
+    {
+     "n": 147,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.19,
+     "elements": [
+      "giantDomino",
+      "gap"
+     ],
+     "notes": "Slalom: překážky střídavě vlevo a vpravo. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.75,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 4.0,
+      "hd": 5.49
+     },
+     "greedyMustFail": true,
+     "motif": "Slalom: překážky střídavě vlevo a vpravo"
+    },
+    {
+     "n": 148,
+     "targets": 3,
+     "obstacles": 6,
+     "branchesMin": 2,
+     "slack": 0.4,
+     "elements": [
+      "giantDomino",
+      "gap"
+     ],
+     "notes": "Oddech: tři obří kostky jako mosty přes spáru, stačí je napojit.",
+     "difficulty": 0.62,
+     "intensity": 0.25,
+     "kind": "breather",
+     "board": {
+      "hw": 3.84,
+      "hd": 5.27
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 149,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.21,
+     "elements": [
+      "giantDomino",
+      "syncPair"
+     ],
+     "notes": "Klikatice: ostré zatáčky na hraně 34 stupňů. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.7,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 3.94,
+      "hd": 5.41
+     },
+     "greedyMustFail": false,
+     "motif": "Klikatice: ostré zatáčky na hraně 34 stupňů"
+    },
+    {
+     "n": 150,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.2,
+     "elements": [
+      "giantDomino",
+      "fragile"
+     ],
+     "notes": "Zrcadlo: souměrný stůl. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.73,
+     "intensity": 0.6,
+     "kind": "regular",
+     "board": {
+      "hw": 3.98,
+      "hd": 5.46
+     },
+     "greedyMustFail": false,
+     "motif": "Zrcadlo: souměrný stůl"
+    },
+    {
+     "n": 151,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.19,
+     "elements": [
+      "giantDomino",
+      "gap",
+      "marbleRun",
+      "syncPair"
+     ],
+     "notes": "Spára bez obří kostky: přes ni vede jen kuličková dráha (z Kavárny). Motiv: Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady.",
+     "difficulty": 0.75,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 4.0,
+      "hd": 5.49
+     },
+     "greedyMustFail": true,
+     "motif": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady"
+    },
+    {
+     "n": 152,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.19,
+     "elements": [
+      "giantDomino",
+      "gap",
+      "fragile"
+     ],
+     "notes": "Ostrov: velký předmět uprostřed, zvonky kolem. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.76,
+     "intensity": 0.7,
+     "kind": "regular",
+     "board": {
+      "hw": 4.02,
+      "hd": 5.52
+     },
+     "greedyMustFail": true,
+     "motif": "Ostrov: velký předmět uprostřed, zvonky kolem"
+    },
+    {
+     "n": 153,
+     "targets": 5,
+     "obstacles": 7,
+     "branchesMin": 4,
+     "slack": 0.17,
+     "elements": [
+      "giantDomino",
+      "gap",
+      "syncPair"
+     ],
+     "notes": "Hvězda: start uprostřed, zvonky paprskovitě. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.8,
+     "intensity": 0.8,
+     "kind": "regular",
+     "board": {
+      "hw": 4.06,
+      "hd": 5.58
+     },
+     "greedyMustFail": true,
+     "motif": "Hvězda: start uprostřed, zvonky paprskovitě"
+    },
+    {
+     "n": 154,
+     "targets": 3,
+     "obstacles": 6,
+     "branchesMin": 2,
+     "slack": 0.39,
+     "elements": [
+      "giantDomino",
+      "fragile"
+     ],
+     "notes": "Oddech: obří kostky jako slavnostní alej.",
+     "difficulty": 0.64,
+     "intensity": 0.3,
+     "kind": "breather",
+     "board": {
+      "hw": 3.86,
+      "hd": 5.3
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 155,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 4,
+     "slack": 0.19,
+     "elements": [
+      "giantDomino",
+      "gap",
+      "syncPair",
+      "switchGate"
+     ],
+     "notes": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.75,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 4.0,
+      "hd": 5.49
+     },
+     "greedyMustFail": true,
+     "motif": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany"
+    },
+    {
+     "n": 156,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.18,
+     "elements": [
+      "giantDomino",
+      "gap",
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.78,
+     "intensity": 0.75,
+     "kind": "regular",
+     "board": {
+      "hw": 4.04,
+      "hd": 5.55
+     },
+     "greedyMustFail": true,
+     "motif": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem"
+    },
+    {
+     "n": 157,
+     "targets": 5,
+     "obstacles": 7,
+     "branchesMin": 6,
+     "slack": 0.17,
+     "elements": [
+      "giantDomino",
+      "gap",
+      "syncPair",
+      "switchGate"
+     ],
+     "notes": "Rohy: zvonky v rozích stolu. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.81,
+     "intensity": 0.85,
+     "kind": "regular",
+     "board": {
+      "hw": 4.08,
+      "hd": 5.6
+     },
+     "greedyMustFail": true,
+     "motif": "Rohy: zvonky v rozích stolu"
+    },
+    {
+     "n": 158,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 4,
+     "slack": 0.16,
+     "elements": [
+      "giantDomino",
+      "gap",
+      "fragile",
+      "fixedPieces"
+     ],
+     "notes": "Řeka: šikmý pás předmětů přes celý stůl. Hlavní předmět: hrací skříňka.",
+     "difficulty": 0.83,
+     "intensity": 0.9,
+     "kind": "regular",
+     "board": {
+      "hw": 4.1,
+      "hd": 5.63
+     },
+     "greedyMustFail": true,
+     "motif": "Řeka: šikmý pás předmětů přes celý stůl"
+    },
+    {
+     "n": 159,
+     "targets": 4,
+     "obstacles": 6,
+     "branchesMin": 3,
+     "slack": 0.38,
+     "elements": [
+      "giantDomino",
+      "gap"
+     ],
+     "notes": "Oddech: jedna spára, jedna obří kostka, souměrně.",
+     "difficulty": 0.67,
+     "intensity": 0.4,
+     "kind": "breather",
+     "board": {
+      "hw": 3.9,
+      "hd": 5.35
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 160,
+     "targets": 6,
+     "obstacles": 8,
+     "branchesMin": 5,
+     "slack": 0.15,
+     "elements": [
+      "giantDomino",
+      "gap",
+      "syncPair",
+      "marbleRun"
+     ],
+     "notes": "Finále: rozkládací stůl se dvěma spárami, tři obří kostky (jedna stojí obráceně, nutno ji shodit čelem), dvojzvonek za spárami a kuličková dráha jako druhý most.",
+     "difficulty": 0.86,
+     "intensity": 1.0,
+     "kind": "finale",
+     "board": {
+      "hw": 4.32,
+      "hd": 5.93
+     },
+     "greedyMustFail": true,
+     "motif": "Velké finále světa"
+    }
+   ]
+  },
+  {
+   "id": "cabin",
+   "nameEn": "Mountain Cabin",
+   "nameCs": "Horská chata",
+   "backdropPrompt": "Photograph of a cozy wooden mountain cabin interior in winter evening, a stone fireplace with a crackling fire, knitted blankets on a sofa, a window with snowy pine trees outside and blue dusk light, warm lamplight, pinecones and candles on a shelf, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "backdropPromptEvening": "Photograph of a cozy wooden mountain cabin interior in winter evening, a stone fireplace with a crackling fire, knitted blankets on a sofa, a window with snowy pine trees outside and blue dusk light, warm lamplight, pinecones and candles on a shelf, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "table": "planks",
+   "tableTexture": "weathered_brown_planks",
+   "decor": [
+    "hrnek kakaa (kruh)",
+    "šišky (malé kruhy)",
+    "lucerna (kruh, vysoká)",
+    "pletené rukavice (nízké)",
+    "polínka (natočené obdélníky)",
+    "dřevěná bedýnka = PATRO",
+    "prkénko na chleba na nožkách = PATRO",
+    "šikmé prkénko = RAMPA"
+   ],
+   "bell": "sáňková rolnička / kravský zvonec na podstavci",
+   "newElement": "plateau",
+   "secondaryElement": "ramp",
+   "levels": [
+    {
+     "n": 161,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "plateau"
+     ],
+     "notes": "Tutoriál: zvonek dole pod bedýnkou, start nahoře na ní; z patra dolů to jde samo.",
+     "difficulty": 0.19,
+     "intensity": 0.1,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.3,
+      "hd": 4.53
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 162,
+     "targets": 1,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "plateau",
+      "ramp"
+     ],
+     "notes": "Tutoriál rampy: start dole, zvonek nahoře na bedýnce. Ukázka: řada se o hranu bedýnky jen opře. Vedle stojí šikmé prkénko, ruka ukáže cestu po něm nahoru. Rampa je tu nový prvek úrovně 2, patro už hráč zná z úrovně 1.",
+     "difficulty": 0.19,
+     "intensity": 0.15,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.3,
+      "hd": 4.53
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 163,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.21,
+     "elements": [
+      "plateau",
+      "ramp"
+     ],
+     "notes": "Řeka: šikmý pás předmětů přes celý stůl. Hlavní předmět: lucerna.",
+     "difficulty": 0.71,
+     "intensity": 0.3,
+     "kind": "regular",
+     "board": {
+      "hw": 3.95,
+      "hd": 5.42
+     },
+     "greedyMustFail": false,
+     "motif": "Řeka: šikmý pás předmětů přes celý stůl"
+    },
+    {
+     "n": 164,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.2,
+     "elements": [
+      "plateau",
+      "ramp"
+     ],
+     "notes": "Vějíř: zvonky v oblouku nad startem. Hlavní předmět: lucerna.",
+     "difficulty": 0.74,
+     "intensity": 0.4,
+     "kind": "regular",
+     "board": {
+      "hw": 3.99,
+      "hd": 5.48
+     },
+     "greedyMustFail": false,
+     "motif": "Vějíř: zvonky v oblouku nad startem"
+    },
+    {
+     "n": 165,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.18,
+     "elements": [
+      "plateau",
+      "ramp"
+     ],
+     "notes": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem. Hlavní předmět: lucerna.",
+     "difficulty": 0.77,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 4.03,
+      "hd": 5.53
+     },
+     "greedyMustFail": false,
+     "motif": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem"
+    },
+    {
+     "n": 166,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.18,
+     "elements": [
+      "plateau",
+      "ramp"
+     ],
+     "notes": "Šachovnice: předměty v mřížce. Hlavní předmět: lucerna.",
+     "difficulty": 0.79,
+     "intensity": 0.55,
+     "kind": "regular",
+     "board": {
+      "hw": 4.05,
+      "hd": 5.56
+     },
+     "greedyMustFail": false,
+     "motif": "Šachovnice: předměty v mřížce"
+    },
+    {
+     "n": 167,
+     "targets": 4,
+     "obstacles": 8,
+     "branchesMin": 3,
+     "slack": 0.17,
+     "elements": [
+      "plateau",
+      "ramp"
+     ],
+     "notes": "Chodba: dlouhá ulička mezi řadami předmětů. Hlavní předmět: lucerna.",
+     "difficulty": 0.82,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 4.09,
+      "hd": 5.61
+     },
+     "greedyMustFail": true,
+     "motif": "Chodba: dlouhá ulička mezi řadami předmětů"
+    },
+    {
+     "n": 168,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.37,
+     "elements": [
+      "plateau"
+     ],
+     "notes": "Oddech: dvě patra jako schody dolů, žádná rampa potřeba.",
+     "difficulty": 0.69,
+     "intensity": 0.25,
+     "kind": "breather",
+     "board": {
+      "hw": 3.93,
+      "hd": 5.39
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 169,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.18,
+     "elements": [
+      "plateau",
+      "ramp",
+      "fixedPieces"
+     ],
+     "notes": "Slalom: překážky střídavě vlevo a vpravo. Hlavní předmět: lucerna.",
+     "difficulty": 0.77,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 4.03,
+      "hd": 5.53
+     },
+     "greedyMustFail": false,
+     "motif": "Slalom: překážky střídavě vlevo a vpravo"
+    },
+    {
+     "n": 170,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 5,
+     "slack": 0.17,
+     "elements": [
+      "plateau",
+      "ramp",
+      "switchGate"
+     ],
+     "notes": "Hnízdo: shluk malých předmětů, hodně drobných cest. Hlavní předmět: lucerna.",
+     "difficulty": 0.8,
+     "intensity": 0.6,
+     "kind": "regular",
+     "board": {
+      "hw": 4.07,
+      "hd": 5.59
+     },
+     "greedyMustFail": false,
+     "motif": "Hnízdo: shluk malých předmětů, hodně drobných cest"
+    },
+    {
+     "n": 171,
+     "targets": 4,
+     "obstacles": 8,
+     "branchesMin": 3,
+     "slack": 0.17,
+     "elements": [
+      "plateau",
+      "ramp",
+      "giantDomino"
+     ],
+     "notes": "Klikatice: ostré zatáčky na hraně 34 stupňů. Hlavní předmět: lucerna.",
+     "difficulty": 0.82,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 4.09,
+      "hd": 5.61
+     },
+     "greedyMustFail": true,
+     "motif": "Klikatice: ostré zatáčky na hraně 34 stupňů"
+    },
+    {
+     "n": 172,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 4,
+     "slack": 0.16,
+     "elements": [
+      "plateau",
+      "ramp",
+      "orderedBells"
+     ],
+     "notes": "Zrcadlo: souměrný stůl. Hlavní předmět: lucerna.",
+     "difficulty": 0.83,
+     "intensity": 0.7,
+     "kind": "regular",
+     "board": {
+      "hw": 4.11,
+      "hd": 5.64
+     },
+     "greedyMustFail": true,
+     "motif": "Zrcadlo: souměrný stůl"
+    },
+    {
+     "n": 173,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 4,
+     "slack": 0.15,
+     "elements": [
+      "plateau",
+      "ramp",
+      "marbleRun"
+     ],
+     "notes": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady. Hlavní předmět: lucerna.",
+     "difficulty": 0.87,
+     "intensity": 0.8,
+     "kind": "regular",
+     "board": {
+      "hw": 4.15,
+      "hd": 5.7
+     },
+     "greedyMustFail": true,
+     "motif": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady"
+    },
+    {
+     "n": 174,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.36,
+     "elements": [
+      "plateau",
+      "ramp",
+      "fragile"
+     ],
+     "notes": "Oddech: jedna velká bedýnka uprostřed, rampa k ní, zvonky dole i nahoře.",
+     "difficulty": 0.71,
+     "intensity": 0.3,
+     "kind": "breather",
+     "board": {
+      "hw": 3.95,
+      "hd": 5.42
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 175,
+     "targets": 4,
+     "obstacles": 8,
+     "branchesMin": 3,
+     "slack": 0.17,
+     "elements": [
+      "plateau",
+      "ramp",
+      "syncPair",
+      "orderedBells"
+     ],
+     "notes": "Hvězda: start uprostřed, zvonky paprskovitě. Hlavní předmět: lucerna.",
+     "difficulty": 0.82,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 4.09,
+      "hd": 5.61
+     },
+     "greedyMustFail": true,
+     "motif": "Hvězda: start uprostřed, zvonky paprskovitě"
+    },
+    {
+     "n": 176,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 4,
+     "slack": 0.16,
+     "elements": [
+      "plateau",
+      "ramp",
+      "fixedPieces",
+      "marbleRun"
+     ],
+     "notes": "Brána: dvě překážky tvoří úzký průchod. Hlavní předmět: lucerna.",
+     "difficulty": 0.85,
+     "intensity": 0.75,
+     "kind": "regular",
+     "board": {
+      "hw": 4.13,
+      "hd": 5.67
+     },
+     "greedyMustFail": true,
+     "motif": "Brána: dvě překážky tvoří úzký průchod"
+    },
+    {
+     "n": 177,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 6,
+     "slack": 0.15,
+     "elements": [
+      "plateau",
+      "ramp",
+      "switchGate",
+      "fragile"
+     ],
+     "notes": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany. Hlavní předmět: lucerna.",
+     "difficulty": 0.88,
+     "intensity": 0.85,
+     "kind": "regular",
+     "board": {
+      "hw": 4.17,
+      "hd": 5.72
+     },
+     "greedyMustFail": true,
+     "motif": "Za rohem: zvonek schovaný za předmětem, vchod z druhé strany"
+    },
+    {
+     "n": 178,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 4,
+     "slack": 0.14,
+     "elements": [
+      "plateau",
+      "ramp",
+      "giantDomino",
+      "syncPair"
+     ],
+     "notes": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem. Hlavní předmět: lucerna.",
+     "difficulty": 0.9,
+     "intensity": 0.9,
+     "kind": "regular",
+     "board": {
+      "hw": 4.19,
+      "hd": 5.75
+     },
+     "greedyMustFail": true,
+     "motif": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem"
+    },
+    {
+     "n": 179,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 3,
+     "slack": 0.35,
+     "elements": [
+      "plateau"
+     ],
+     "notes": "Oddech: souměrné stupně dolů.",
+     "difficulty": 0.74,
+     "intensity": 0.4,
+     "kind": "breather",
+     "board": {
+      "hw": 3.99,
+      "hd": 5.48
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 180,
+     "targets": 6,
+     "obstacles": 8,
+     "branchesMin": 5,
+     "slack": 0.13,
+     "elements": [
+      "plateau",
+      "ramp",
+      "marbleRun",
+      "giantDomino",
+      "gap"
+     ],
+     "notes": "Finále: tři patra, jediná rampa je na opačném konci stolu; cesta nahoru, z patra kuličkovou dráhou přes stůl a obří kostkou zpátky dolů k šesti zvonkům.",
+     "difficulty": 0.93,
+     "intensity": 1.0,
+     "kind": "finale",
+     "board": {
+      "hw": 4.32,
+      "hd": 5.93
+     },
+     "greedyMustFail": true,
+     "motif": "Velké finále světa"
+    }
+   ]
+  },
+  {
+   "id": "loft",
+   "nameEn": "Art Loft",
+   "nameCs": "Ateliér v podkroví",
+   "backdropPrompt": "Photograph of a bright artist's loft apartment under a sloped roof, large skylights with soft daylight, white brick walls with blank canvases and abstract paintings without signatures, ceramic vases, a wooden easel, plants, warm wooden beams, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "backdropPromptEvening": "Photograph of a bright artist's loft apartment under a sloped roof, large skylights with soft daylight, white brick walls with blank canvases and abstract paintings without signatures, ceramic vases, a wooden easel, plants, warm wooden beams, seen from standing eye level across the room, slightly downward, shallow depth of field so everything is softly out of focus, warm and inviting, no people, no text, no logos, no table in the foreground, photorealistic",
+   "table": "concrete",
+   "tableTexture": "brushed_concrete",
+   "decor": [
+    "geometrická soška (kruh/OBB)",
+    "keramická váza (kruh)",
+    "stoh katalogů (natočený obdélník)",
+    "skleněná koule (KŘEHKÁ)",
+    "sukulent v misce (kruh)",
+    "paleta s barvami (nízká)",
+    "kelímek se štětci (kruh)"
+   ],
+   "bell": "barevné skleněné zvonky (červená/pruh, modrá/tečky, žlutá/kříž) a mosazné",
+   "newElement": "colours",
+   "secondaryElement": null,
+   "levels": [
+    {
+     "n": 181,
+     "targets": 2,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "colours"
+     ],
+     "notes": "Tutoriál: dva starty (červený, modrý), dva zvonky stejných barev, cesty se nekříží. Ukázka: červená kostka zasáhne modrý zvonek, cvak a červený kroužek.",
+     "difficulty": 0.21,
+     "intensity": 0.1,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.32,
+      "hd": 4.56
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 182,
+     "targets": 2,
+     "obstacles": 1,
+     "branchesMin": 0,
+     "slack": 0.6,
+     "elements": [
+      "colours"
+     ],
+     "notes": "Tutoriál: barvy prohozené stranami; přímé cesty by se křížily, jedna musí obejít vázu.",
+     "difficulty": 0.21,
+     "intensity": 0.15,
+     "kind": "tutorial",
+     "board": {
+      "hw": 3.32,
+      "hd": 4.56
+     },
+     "greedyMustFail": false,
+     "motif": "Tutoriál: prvek sám, jedna jasná cesta"
+    },
+    {
+     "n": 183,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 2,
+     "slack": 0.18,
+     "elements": [
+      "colours"
+     ],
+     "notes": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.78,
+     "intensity": 0.3,
+     "kind": "regular",
+     "board": {
+      "hw": 4.04,
+      "hd": 5.54
+     },
+     "greedyMustFail": false,
+     "motif": "Dlouhá cesta: start i zvonky na stejné straně, zeď nutí jít kolem"
+    },
+    {
+     "n": 184,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 2,
+     "slack": 0.17,
+     "elements": [
+      "colours"
+     ],
+     "notes": "Rohy: zvonky v rozích stolu. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.81,
+     "intensity": 0.4,
+     "kind": "regular",
+     "board": {
+      "hw": 4.08,
+      "hd": 5.6
+     },
+     "greedyMustFail": false,
+     "motif": "Rohy: zvonky v rozích stolu"
+    },
+    {
+     "n": 185,
+     "targets": 4,
+     "obstacles": 8,
+     "branchesMin": 2,
+     "slack": 0.16,
+     "elements": [
+      "colours"
+     ],
+     "notes": "Řeka: šikmý pás předmětů přes celý stůl. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.84,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 4.12,
+      "hd": 5.65
+     },
+     "greedyMustFail": false,
+     "motif": "Řeka: šikmý pás předmětů přes celý stůl"
+    },
+    {
+     "n": 186,
+     "targets": 4,
+     "obstacles": 8,
+     "branchesMin": 1,
+     "slack": 0.15,
+     "elements": [
+      "colours"
+     ],
+     "notes": "Vějíř: zvonky v oblouku nad startem. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.86,
+     "intensity": 0.55,
+     "kind": "regular",
+     "board": {
+      "hw": 4.14,
+      "hd": 5.68
+     },
+     "greedyMustFail": false,
+     "motif": "Vějíř: zvonky v oblouku nad startem"
+    },
+    {
+     "n": 187,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 2,
+     "slack": 0.14,
+     "elements": [
+      "colours"
+     ],
+     "notes": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.89,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 4.18,
+      "hd": 5.73
+     },
+     "greedyMustFail": true,
+     "motif": "Dva světy: stůl rozdělený dlouhou překážkou s jedním průchodem"
+    },
+    {
+     "n": 188,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 2,
+     "slack": 0.34,
+     "elements": [
+      "colours"
+     ],
+     "notes": "Oddech: dva starty, každý má svoji polovinu stolu.",
+     "difficulty": 0.76,
+     "intensity": 0.25,
+     "kind": "breather",
+     "board": {
+      "hw": 4.02,
+      "hd": 5.51
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 189,
+     "targets": 4,
+     "obstacles": 8,
+     "branchesMin": 2,
+     "slack": 0.16,
+     "elements": [
+      "colours",
+      "syncPair"
+     ],
+     "notes": "Chodba: dlouhá ulička mezi řadami předmětů. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.84,
+     "intensity": 0.5,
+     "kind": "regular",
+     "board": {
+      "hw": 4.12,
+      "hd": 5.65
+     },
+     "greedyMustFail": false,
+     "motif": "Chodba: dlouhá ulička mezi řadami předmětů"
+    },
+    {
+     "n": 190,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 2,
+     "slack": 0.15,
+     "elements": [
+      "colours",
+      "plateau"
+     ],
+     "notes": "Kapsy: zvonky v kapsách tvaru U. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.87,
+     "intensity": 0.6,
+     "kind": "regular",
+     "board": {
+      "hw": 4.16,
+      "hd": 5.71
+     },
+     "greedyMustFail": false,
+     "motif": "Kapsy: zvonky v kapsách tvaru U"
+    },
+    {
+     "n": 191,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 2,
+     "slack": 0.14,
+     "elements": [
+      "colours",
+      "orderedBells"
+     ],
+     "notes": "Slalom: překážky střídavě vlevo a vpravo. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.89,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 4.18,
+      "hd": 5.73
+     },
+     "greedyMustFail": true,
+     "motif": "Slalom: překážky střídavě vlevo a vpravo"
+    },
+    {
+     "n": 192,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 2,
+     "slack": 0.14,
+     "elements": [
+      "colours",
+      "marbleRun"
+     ],
+     "notes": "Hnízdo: shluk malých předmětů, hodně drobných cest. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.9,
+     "intensity": 0.7,
+     "kind": "regular",
+     "board": {
+      "hw": 4.2,
+      "hd": 5.76
+     },
+     "greedyMustFail": true,
+     "motif": "Hnízdo: shluk malých předmětů, hodně drobných cest"
+    },
+    {
+     "n": 193,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 2,
+     "slack": 0.13,
+     "elements": [
+      "colours",
+      "fixedPieces"
+     ],
+     "notes": "Klikatice: ostré zatáčky na hraně 34 stupňů. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.94,
+     "intensity": 0.8,
+     "kind": "regular",
+     "board": {
+      "hw": 4.24,
+      "hd": 5.82
+     },
+     "greedyMustFail": true,
+     "motif": "Klikatice: ostré zatáčky na hraně 34 stupňů"
+    },
+    {
+     "n": 194,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 2,
+     "slack": 0.33,
+     "elements": [
+      "colours",
+      "fragile"
+     ],
+     "notes": "Oddech: barevné starty a jeden mosazný zvonek, který může vzít kdokoli.",
+     "difficulty": 0.78,
+     "intensity": 0.3,
+     "kind": "breather",
+     "board": {
+      "hw": 4.04,
+      "hd": 5.54
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 195,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 2,
+     "slack": 0.14,
+     "elements": [
+      "colours",
+      "giantDomino",
+      "switchGate"
+     ],
+     "notes": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.89,
+     "intensity": 0.65,
+     "kind": "regular",
+     "board": {
+      "hw": 4.18,
+      "hd": 5.73
+     },
+     "greedyMustFail": true,
+     "motif": "Úzké hrdlo: všechny cesty musí jedním průchodem, vejdou se jen 2 řady"
+    },
+    {
+     "n": 196,
+     "targets": 5,
+     "obstacles": 8,
+     "branchesMin": 2,
+     "slack": 0.13,
+     "elements": [
+      "colours",
+      "fragile",
+      "giantDomino"
+     ],
+     "notes": "Ostrov: velký předmět uprostřed, zvonky kolem. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.92,
+     "intensity": 0.75,
+     "kind": "regular",
+     "board": {
+      "hw": 4.22,
+      "hd": 5.79
+     },
+     "greedyMustFail": true,
+     "motif": "Ostrov: velký předmět uprostřed, zvonky kolem"
+    },
+    {
+     "n": 197,
+     "targets": 5,
+     "obstacles": 9,
+     "branchesMin": 2,
+     "slack": 0.13,
+     "elements": [
+      "colours",
+      "syncPair",
+      "fragile"
+     ],
+     "notes": "Hvězda: start uprostřed, zvonky paprskovitě. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.95,
+     "intensity": 0.85,
+     "kind": "regular",
+     "board": {
+      "hw": 4.26,
+      "hd": 5.85
+     },
+     "greedyMustFail": true,
+     "motif": "Hvězda: start uprostřed, zvonky paprskovitě"
+    },
+    {
+     "n": 198,
+     "targets": 5,
+     "obstacles": 9,
+     "branchesMin": 2,
+     "slack": 0.12,
+     "elements": [
+      "colours",
+      "plateau",
+      "syncPair"
+     ],
+     "notes": "Brána: dvě překážky tvoří úzký průchod. Hlavní předmět: velká keramická váza.",
+     "difficulty": 0.97,
+     "intensity": 0.9,
+     "kind": "regular",
+     "board": {
+      "hw": 4.28,
+      "hd": 5.87
+     },
+     "greedyMustFail": true,
+     "motif": "Brána: dvě překážky tvoří úzký průchod"
+    },
+    {
+     "n": 199,
+     "targets": 4,
+     "obstacles": 7,
+     "branchesMin": 2,
+     "slack": 0.32,
+     "elements": [
+      "colours"
+     ],
+     "notes": "Oddech: tři barvy v souměrném vějíři.",
+     "difficulty": 0.81,
+     "intensity": 0.4,
+     "kind": "breather",
+     "board": {
+      "hw": 4.08,
+      "hd": 5.6
+     },
+     "greedyMustFail": false,
+     "motif": "Oddech: ukázkový, hezký, vzdušný stůl"
+    },
+    {
+     "n": 200,
+     "targets": 6,
+     "obstacles": 9,
+     "branchesMin": 3,
+     "slack": 0.12,
+     "elements": [
+      "colours",
+      "giantDomino",
+      "plateau",
+      "gap"
+     ],
+     "notes": "Finále hry: tři barevné starty nahoře na bedýnce, šest zvonků dole, obří kostka jako jediný most přes spáru (smí přes ni jen jedna barva); na konci konfety, zlatý zvonek a medaile pro hráče.",
+     "difficulty": 1.0,
+     "intensity": 1.0,
+     "kind": "finale",
+     "board": {
+      "hw": 4.32,
+      "hd": 5.93
+     },
+     "greedyMustFail": true,
+     "motif": "Velké finále světa"
+    }
+   ]
+  }
+ ],
+ "elements": {
+  "basics": {
+   "description": "Tah prstem od stojící kostky staví řadu (kostka každých 0,5, zatáčka max 34° na kostku), větev z libovolné kostky (max 48°), rozpočet kostek, ťuknutí na startovní kostku spustí pád. Cíl: rozezvonit všechny zvonky.",
+   "engineChange": "Nic, hotové (board.ts, topple.ts).",
+   "size": "-"
+  },
+  "shapes": {
+   "description": "Překážky jiných tvarů než obdélník: kruh (hrnek, mísa, květináč, globus), natočený obdélník (kniha šikmo, prkénko), nízké ploché předměty (talíř, noty), na které kostka nesmí, ale pád přes ně projde. Překážky vyšší než 0,6 navíc zastaví tlak: kostka za knihou se neshodí, i když je blíž než 0,86.",
+   "engineChange": "Block dostane shape: 'rect'|'circle'|'obb' (úhel) a h; blockedAt testuje kruh/OBB; pushes() a zásah zvonku navíc testují úsečku od padající kostky k cíli proti překážkám s h >= 0,6 (dnes tlak překážky ignoruje, tenká kniha 'propouští'). Kulatý/oválný stůl: test okraje pro elipsu.",
+   "size": "S"
+  },
+  "fixedPieces": {
+   "description": "Pevné kostky: hotové úseky řady (slonovinové, s mosazným hřebíčkem dole), které jsou součástí úrovně. Nejdou smazat ani posunout, nepočítají se do rozpočtu, jde z nich vést větev. Když je shodí řada zezadu, padají dopředu; když do nich řada narazí čelem, padají pozpátku (to engine už umí: SIDE_ON). Jsou zároveň překážkou: přes ně řada nevede.",
+   "engineChange": "Level.fixed: Domino[] (stroke = -2), vkládají se do pole kostek při načtení, undo/restart je nemaže, počítadlo je nepočítá. Stroke.extend musí umět skončit u pevné kostky s natočením poslední kostky na ni (obdoba aimAtBell, 'aimAtFixed').",
+   "size": "S"
+  },
+  "cornerPiece": {
+   "description": "Úhelník: pevná kostka ve tvaru L, která otočí řetěz o 90° na jedné kostce (běžná řada zvládne jen 34° na kostku). Umožní ostrou zatáčku v úzké chodbě.",
+   "engineChange": "Varianta pevné kostky s outA = inA ± 90°: v topple() se tlačí směrem outA místo své orientace. Model: dvě kostky slepené do L.",
+   "size": "S"
+  },
+  "fragile": {
+   "description": "Křehké předměty (vinná sklenka, porcelánová konvička, skleněný poklop s dortem): kostka u nich nesmí stát a vršek padající kostky přes ně nesmí přejet. Když přejede, předmět se zakymácí, převrhne a úroveň je prohraná (bez střepů, jen cinknutí a červený obrys).",
+   "engineChange": "Level.fragile: {x,z,r}[]; blockedAt s rezervou r+0,18; v topple() stejný test 'swept top' jako u zvonku (už existuje) s poloměrem r+0,15 -> Topple.broken: {item, at}[]; výhra = allRung && broken.length === 0. Pád řetězu dál běží, kamera ukáže sklenku zpomaleně.",
+   "size": "S"
+  },
+  "orderedBells": {
+   "description": "Zvonky v pořadí: zvonek nese 1-3 tečky (a barevný proužek od světlé po tmavou). Musí zazvonit v pořadí teček, každý aspoň o jedno předání (0,11 s) později než předchozí. Hráč řídí čas délkou cesty: kratší cesta zazvoní dřív, oklika (stojí kostky!) později. Ve stavění ukazuje každý zasažený zvonek malé číslo = za kolik kostek k němu pád dorazí.",
+   "engineChange": "Bell.order?: number; výhra kontroluje rostoucí Ring.at podle order. Ve fázi stavění se po každé změně přepočte topple() (je levný) a nad zvonky se ukáže počet předání (round((at-0,19)/0,11)+1). UI: tečky na zvonku, čísla nad zvonky.",
+   "size": "S"
+  },
+  "doubleBell": {
+   "description": "Gong (velký mosazný zvon na stojánku): potřebuje dva zásahy ze dvou různých řad. Hráč musí ke stejnému cíli dovést dvě větve.",
+   "engineChange": "Bell.hits?: 2; v topple() počítat zásahy od různých koncových kostek (různé stroke) místo prvního zásahu; Ring se zapíše při druhém. Vizuál: dva dílky kolem gongu se rozsvítí.",
+   "size": "S"
+  },
+  "switchGate": {
+   "description": "Spínač a závora: závora (dřevěné pravítko na pantu) přehrazuje cestu. Kostka smí stát těsně před i za ní, ale tlak přes zavřenou závoru neprojde. Spínač (páčka stejné barvy) se zasáhne jako zvonek a závora se 0,2 s potom zvedne. Prakticky: cesta k závoře musí být aspoň o 3 kostky delší než cesta ke spínači. Když řada dojde k závoře dřív, než je zvednutá, opře se o ni a řetěz tam skončí. Hráč tedy musí ke spínači dovést kratší cestu než k závoře.",
+   "engineChange": "Level.gates: {x1,z1,x2,z2,switch}[] a switches: {x,z}[]; spínač = zvonek bez výherní podmínky; pushes(i,j,t) navíc zamítne tlak, jehož úsečka protíná zavřenou závoru (t < openAt). Dijkstra už běží v časovém pořadí, takže openAt je známé dřív, než se tlak přes závoru zkouší (spínač musí být zasažen dřív). Kostka před závorou dostane rest = 'gate' (opře se). blockedAt: zákaz stání 0,12 od čáry závory.",
+   "size": "M"
+  },
+  "syncPair": {
+   "description": "Dvojzvonek: dva zvonky spojené provázkem s mašlí. Musí zazvonit skoro najednou (do 0,25 s, tedy rozdíl nejvýš 2 kostky v délce cesty). Hráč vyrovnává délku větví oklikami při omezeném rozpočtu.",
+   "engineChange": "Bell.pair?: id; výhra kontroluje |at_a - at_b| <= 0,25. Stejná čísla nad zvonky jako u pořadí; když sedí, provázek se napne a zezlátne.",
+   "size": "S"
+  },
+  "marbleRun": {
+   "description": "Kuličková dráha: vyvýšená dřevěná dráha na nožkách s kuličkou. Kostka ťukne do páčky na vstupu, kulička se skutálí (je vidět) a na výstupu shodí kostku, která tam stojí. Pod dráhou smí vést řada, takže dráha je jediný způsob, jak dvě cesty překřížit. Kulička jede pomaleji než řetěz (2 jednotky/s), což se hodí i k časování.",
+   "engineChange": "Level.runs: {in:{x,z,a}, out:{x,z,a}, path: Vec[]}[]; vstup = zvonek-spouštěč, výstup = virtuální padající kostka se startem at_in + délka/2,0 a orientací out.a, tlačí podle pushes(). Pod dráhou se smí stavět (blokuje jen nožky = malé kruhy). Render: tube geometry + kulička po křivce.",
+   "size": "M"
+  },
+  "giantDomino": {
+   "description": "Obří kostka (2x vyšší, pevně umístěná): obyčejná kostka ji shodí, ona dosáhne do 1,72 a přepadne přes nízké překážky (do výšky 0,9). Zvonek rozezvoní až ve vzdálenosti 2,1.",
+   "engineChange": "Domino.size: 1|2; REACH, H a výška pro test překážek se násobí size; zásah zvonku používá H*size. Kamera a stín pro vyšší kostku. Kostky položené hráčem zůstávají velikosti 1 (vlastní obří kostky v zásobě = později).",
+   "size": "M"
+  },
+  "gap": {
+   "description": "Spára: vytažená vložka rozkládacího stolu, škvíra mezi dvěma deskami nebo položený notový sešit, na který se nesmí stavět. Je široká 0,8-1,4, takže ji obyčejná kostka nepřeskočí (0,86 včetně odstupů nestačí) a přes ni vede jen obří kostka nebo kuličková dráha.",
+   "engineChange": "Level.gaps: obdélníky/OBB, kde blockedAt vrací 'gap'; tlak přes ně je dovolen (není to vysoká překážka). Render: zapuštěná tmavá škvíra nebo papír.",
+   "size": "S"
+  },
+  "plateau": {
+   "description": "Patra: dřevěná bedýnka nebo podnos na nožkách vysoký jako kostka (1,0). Kostky na něm stojí normálně. Z patra dolů tlak projde (vršek dopadne na nižší kostku), zdola nahoru ne. Zvonky můžou stát nahoře.",
+   "engineChange": "Level.plateaus: {rect, h}[]; funkce heightAt(x,z); pushes(i,j) navíc: h_j - h_i <= 0,3 a h_i - h_j <= 1,0; dosah dolů se počítá vodorovně. Zásah zvonku se počítá ve stejné výšce. Render: y offset kostek a zvonků. leanOn mezi různými výškami zjednodušit: kostka spadne naplocho (rest = -1).",
+   "size": "M"
+  },
+  "ramp": {
+   "description": "Rampa: šikmé prkénko z podlahy stolu na patro. Kostky na ní stojí svisle a výška mezi sousedy roste nejvýš o 0,25, takže řetěz po ní vyleze nahoru. Jediná cesta nahoru.",
+   "engineChange": "Rampa = oblast s lineární výškou v heightAt(); pravidlo pushes() z patra platí beze změny (rozdíl sousedů <= 0,3). Render: kostky na rampě o výšku výš, stín.",
+   "size": "S"
+  },
+  "colours": {
+   "description": "Barvy: 2-3 startovní kostky různé barvy (jedno ťuknutí shodí všechny). Řada dědí barvu kostky, ze které vyrostla. Barevný zvonek smí zasáhnout jen kostka jeho barvy, mosazný kterákoli. Zásah špatnou barvou = tupé cvaknutí, červený kroužek, prohra. Barvy jsou rozlišené i vzorem (pruh, tečky, kříž) kvůli barvoslepým.",
+   "engineChange": "Level.starts: Domino[] (místo start), Domino.colour odvozená z kotvy v Stroke; topple() spustí všechny starty v t=0; Bell.colour?; výhra kontroluje barvu kostky, která zvonek zasáhla. UI: tlačítko Push shodí všechny starty.",
+   "size": "M"
+  },
+  "strokeLimit": {
+   "description": "Omezený počet tahů (ikona tužky s číslem): každý tah prstem se počítá, i když ho hráč vrátí. Jen pro denní výzvu, ne v kampani.",
+   "engineChange": "Počítadlo tahů v UI a v uložení stavu úrovně.",
+   "size": "S"
+  }
+ },
+ "later": [
+  "volná kulička po stole a houpačka (potřebuje skutečnou fyziku)",
+  "otočný talíř (lazy Susan), který se po zásahu otočí",
+  "kostky, které hráč sám vybírá ve velikostech (malá/obří) při kreslení",
+  "větrák/foukání",
+  "pohyblivé předměty (autíčko, robotický vysavač: má Clickety Clack)"
+ ]
+}

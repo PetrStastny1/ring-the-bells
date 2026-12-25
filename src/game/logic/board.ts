@@ -20,6 +20,10 @@ export interface Bell {
   x: number
   z: number
   kind?: 'bell' | 'lamp' | 'mill'
+  /** Bells with a number must ring in that order (1 first). */
+  order?: number
+  /** A gong needs this many strikes, from different dominoes (default 1). */
+  hits?: number
 }
 
 /** A book or box on the table: an axis-aligned rectangle (centre, half sizes) with a height for drawing. */
@@ -31,8 +35,39 @@ export interface Block {
   h: number
   colour: string
   /** How it is drawn. Round ones (mug, vase, bowl, candle, plant) use hw as their radius. */
-  kind?: 'books' | 'box' | 'mug' | 'vase' | 'bowl' | 'candle' | 'plant'
+  kind?: 'books' | 'box' | 'mug' | 'vase' | 'bowl' | 'candle' | 'plant' | 'glass'
   round?: boolean
+  /** Turn of a rectangle in radians. */
+  angle?: number
+  /** Glass: no domino may stand near it or fall onto it. */
+  fragile?: boolean
+}
+
+/** Room a fragile object keeps clear around it, so no falling domino can touch it. */
+export const FRAGILE_CLEAR = 1.05
+
+/** Whether a point is inside an obstacle grown by `pad`. */
+export function insideBlock(b: Block, p: Vec, pad: number): boolean {
+  if (b.round) return dist(p, b) < b.hw + pad
+  const c = Math.cos(-(b.angle ?? 0))
+  const s = Math.sin(-(b.angle ?? 0))
+  const dx = p.x - b.x
+  const dz = p.z - b.z
+  const lx = dx * c - dz * s
+  const lz = dx * s + dz * c
+  return Math.abs(lx) < b.hw + pad && Math.abs(lz) < b.hd + pad
+}
+
+/** Whether the straight line from a to b passes through an obstacle (a push cannot go through a book). */
+export function lineBlocked(level: Level, a: Vec, b: Vec): boolean {
+  for (const o of level.blocks) {
+    if (o.fragile) continue
+    for (let k = 1; k < 6; k++) {
+      const t = k / 6
+      if (insideBlock(o, { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, 0.02)) return true
+    }
+  }
+  return false
 }
 
 export interface Level {
@@ -43,8 +78,10 @@ export interface Level {
   start: Domino
   bells: Bell[]
   blocks: Block[]
-  /** Dominoes the player may place (the starting one not counted). */
+  /** Dominoes the player may place (the starting one and the fixed pieces not counted). */
   bricks: number
+  /** Fixed pieces: dominoes already standing, part of the table (cannot be undone). */
+  fixed?: Domino[]
   /** Three stars at or under this many, two stars at or under `par + 4`. */
   par: number
   /** Tutorial: a path the hand traces on the first level. */
@@ -78,12 +115,12 @@ export function dist(a: Vec, b: Vec): number {
 }
 
 /** Why a spot is refused, or null when a domino may stand there. */
-export type Blocked = 'edge' | 'block' | 'bell' | 'domino' | null
+export type Blocked = 'edge' | 'block' | 'glass' | 'bell' | 'domino' | null
 
 export function blockedAt(level: Level, dominoes: readonly Domino[], p: Vec, ignore: ReadonlySet<number>): Blocked {
   if (Math.abs(p.x) > level.hw - EDGE || Math.abs(p.z) > level.hd - EDGE) return 'edge'
   for (const b of level.blocks) {
-    if (b.round ? dist(p, b) < b.hw + 0.28 : Math.abs(p.x - b.x) < b.hw + 0.28 && Math.abs(p.z - b.z) < b.hd + 0.28) return 'block'
+    if (insideBlock(b, p, b.fragile ? FRAGILE_CLEAR : 0.28)) return b.fragile ? 'glass' : 'block'
   }
   for (const b of level.bells) if (dist(p, b) < BELL_RADIUS + 0.18) return 'bell'
   for (let i = 0; i < dominoes.length; i++) {

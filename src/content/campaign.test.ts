@@ -8,7 +8,7 @@ test('the campaign has 200 levels and every stored solution rings every bell wit
   assert.ok(LEVELS.length >= 200)
   for (const l of LEVELS) {
     const ds = solutionDominoes(l)
-    assert.ok(ds.length - 1 <= l.bricks, `level ${l.id} fits its bricks`)
+    assert.ok(l.solution.length <= l.bricks, `level ${l.id} fits its bricks`)
     const t = topple(l, ds)
     assert.ok(t.allRung, `level ${l.id} rings every bell`)
     assert.ok(t.falls.every((f) => Number.isFinite(f.start)), `level ${l.id} falls whole`)
@@ -18,7 +18,7 @@ test('the campaign has 200 levels and every stored solution rings every bell wit
 test('no stored solution stands a domino inside an obstacle or off the table', () => {
   for (const l of LEVELS) {
     const ds = solutionDominoes(l)
-    for (let i = 1; i < ds.length; i++) {
+    for (let i = 1 + (l.fixed?.length ?? 0); i < ds.length; i++) {
       const b = blockedAt({ ...l, bells: [] }, [], ds[i], new Set())
       assert.ok(b === null, `level ${l.id} domino ${i}: ${b}`)
     }

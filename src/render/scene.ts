@@ -21,6 +21,7 @@ import {
   PerspectiveCamera,
   Plane,
   PlaneGeometry,
+  Quaternion,
   PMREMGenerator,
   Raycaster,
   RepeatWrapping,
@@ -43,7 +44,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { H, type Bell, type Block, type Domino, type Level, type Vec } from '../game/logic/board.ts'
+import { FRAGILE_CLEAR, H, type Bell, type Block, type Domino, type Level, type Vec } from '../game/logic/board.ts'
 import { tiltsAt, type Topple } from '../game/logic/topple.ts'
 import roomHdr from '../assets/room.hdr?url'
 import roomJpg from '../assets/room.jpg?url'
@@ -102,6 +103,28 @@ function pagesTexture(): Texture {
   return t
 }
 
+/** A round badge with a number (bell order) or a mark, always facing the camera. */
+function badgeTexture(text: string, colour: string): Texture {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = colour
+  g.beginPath()
+  g.arc(64, 64, 56, 0, Math.PI * 2)
+  g.fill()
+  g.lineWidth = 8
+  g.strokeStyle = '#ffffff'
+  g.stroke()
+  g.fillStyle = '#ffffff'
+  g.font = '900 64px ui-rounded, system-ui, sans-serif'
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.fillText(text, 64, 68)
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  return t
+}
+
 /** A desk bell's dome. */
 function domeGeometry(): LatheGeometry {
   const pts: Vector2[] = []
@@ -146,9 +169,11 @@ export class TableScene {
   private readonly board = new Group()
   private readonly pieces: Piece[] = []
   private readonly toys: Toy[] = []
+  private readonly badges: Mesh[] = []
   private readonly sparks: Spark[] = []
   private readonly paints: Material[] = []
   private readonly starter: Material
+  private readonly fixedMat: Material
   private readonly geo = new RoundedBoxGeometry(WIDE, H, THICK, 2, 0.025)
   private readonly blobGeo = new PlaneGeometry(1, 1)
   private readonly blobMat: MeshBasicMaterial
@@ -246,6 +271,8 @@ export class TableScene {
       }
     }
     this.starter = new MeshPhysicalMaterial({ color: '#f4efe6', roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.2 })
+    // Fixed pieces: dark varnished walnut, so they read as part of the table, not the player's.
+    this.fixedMat = new MeshPhysicalMaterial({ color: '#2a2f38', roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.15 })
 
     this.composer = new EffectComposer(this.renderer)
     this.composer.addPass(new RenderPass(this.scene, this.camera))
@@ -294,6 +321,7 @@ export class TableScene {
     this.board.clear()
     this.pieces.length = 0
     this.toys.length = 0
+    this.badges.length = 0
     this.hintDots = null
     const { hw, hd } = level
     const tw = hw + RIM_X
@@ -336,6 +364,8 @@ export class TableScene {
         return this.plant(b)
       case 'box':
         return this.box(b)
+      case 'glass':
+        return this.glass(b)
       default:
         return this.books(b)
     }
@@ -445,6 +475,22 @@ export class TableScene {
     return g
   }
 
+  /** A wine glass: thin clear stem and bowl, with a faint red ring showing how much room it needs. */
+  private glass(b: Block): Group {
+    const g = new Group()
+    const r = b.hw
+    const mat = new MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transmission: 1, thickness: 0.05, ior: 1.5, transparent: true, opacity: 0.6, side: DoubleSide })
+    const body = this.lathe([[0, 0], [0.9, 0], [0.9, 0.04], [0.12, 0.08], [0.1, 1.2], [0.5, 1.45], [0.95, 2.0], [1.0, 2.9], [0.97, 2.9], [0.92, 2.05]], r, mat)
+    body.castShadow = false
+    const wine = this.lathe([[0, 1.62], [0.55, 1.62], [0.8, 1.95], [0.86, 2.2], [0, 2.2]], r, new MeshPhysicalMaterial({ color: '#7a1022', roughness: 0.1, transmission: 0.4, transparent: true, opacity: 0.85 }))
+    const ring = new Mesh(new RingGeometry(r + FRAGILE_CLEAR - 0.06, r + FRAGILE_CLEAR, 64), new MeshBasicMaterial({ color: '#e0523f', transparent: true, opacity: 0.35, depthWrite: false }))
+    ring.rotation.x = -Math.PI / 2
+    ring.position.y = 0.006
+    g.add(this.blob(0, 0, r * 2.4, r * 2.4, 0.35), ring, body, wine)
+    g.position.set(b.x, 0, b.z)
+    return g
+  }
+
   /** A wooden box with a lid. */
   private box(b: Block): Group {
     const g = new Group()
@@ -459,6 +505,7 @@ export class TableScene {
     }
     g.add(this.blob(0, 0, b.hw * 2.4, b.hd * 2.4, 0.5), body, lid)
     g.position.set(b.x, 0, b.z)
+    g.rotation.y = -(b.angle ?? 0)
     return g
   }
 
@@ -480,6 +527,7 @@ export class TableScene {
     }
     g.add(this.blob(0, 0, b.hw * 2.4, b.hd * 2.4, 0.5), lower, upper)
     g.position.set(b.x, 0, b.z)
+    g.rotation.y = -(b.angle ?? 0)
     return g
   }
 
@@ -505,6 +553,18 @@ export class TableScene {
     for (const m of [stand, dome, stem, knob]) m.castShadow = true
     stand.receiveShadow = true
     group.add(this.blob(0, 0, 1.15, 1.15, 0.6), glow, stand, dome, stem, knob)
+    // A gong needs two strikes: a second dome on the stand and two dots on the badge.
+    if ((b.hits ?? 1) > 1) {
+      group.scale.setScalar(1.6)
+      dome.scale.set(1, 0.85, 1)
+    }
+    if (b.order !== undefined || (b.hits ?? 1) > 1) {
+      const badge = new Mesh(new PlaneGeometry(0.5, 0.5), new MeshBasicMaterial({ map: badgeTexture(b.order !== undefined ? String(b.order) : '×2', b.order !== undefined ? '#2f6fd1' : '#c0392b'), transparent: true, depthWrite: false }))
+      badge.position.y = 1.05
+      badge.renderOrder = 5
+      group.add(badge)
+      this.badges.push(badge)
+    }
     this.board.add(group)
     this.toys.push({ group, on: -1, glow, dome, metal })
   }
@@ -515,34 +575,35 @@ export class TableScene {
     const L = this.level
     const xs = [L.start.x, ...L.bells.map((b) => b.x), ...L.blocks.flatMap((b) => [b.x - b.hw, b.x + b.hw])]
     const zs = [L.start.z, ...L.bells.map((b) => b.z), ...L.blocks.flatMap((b) => [b.z - b.hd, b.z + b.hd])]
-    const x0 = Math.max(-L.hw, Math.min(...xs) - 1.1)
-    const x1 = Math.min(L.hw, Math.max(...xs) + 1.1)
-    const z0 = Math.max(-L.hd, Math.min(...zs) - 1.1)
-    const z1 = Math.min(L.hd, Math.max(...zs) + 1.1)
-    this.look.set((x0 + x1) / 2, 0, (z0 + z1) / 2 + 0.3)
+    const x0 = Math.max(-L.hw, Math.min(...xs) - 0.75)
+    const x1 = Math.min(L.hw, Math.max(...xs) + 0.75)
+    const z0 = Math.max(-L.hd, Math.min(...zs) - 0.75)
+    const z1 = Math.min(L.hd, Math.max(...zs) + 0.75)
+    this.look.set((x0 + x1) / 2, 0, (z0 + z1) / 2 - 0.5)
     const hw = (x1 - x0) / 2
     const hd = (z1 - z0) / 2
     const cx = this.look.x
-    const cz = this.look.z - 0.3
+    const cz = this.look.z + 0.5
     const aspect = this.width / this.height
     this.camera.aspect = aspect
     this.camera.fov = aspect < 1 ? 42 : 32
     const corners = [new Vector3(cx - hw, 0, cz - hd), new Vector3(cx + hw, 0, cz - hd), new Vector3(cx - hw, 0, cz + hd), new Vector3(cx + hw, 0, cz + hd), new Vector3(cx - hw, 0.8, cz - hd), new Vector3(cx + hw, 0.8, cz - hd)]
-    let d = 6
+    let d = 3
+    const pitch = aspect < 1 ? 0.56 : 0.66
     const top = aspect < 1 ? 0.72 : 0.8
     const bottom = aspect < 1 ? -0.7 : -0.8
     for (let i = 0; i < 300; i++) {
-      this.placeOrbit(d, -0.12, 0.66)
+      this.placeOrbit(d, -0.12, pitch)
       const fits = corners.every((c) => {
         const p = c.clone().project(this.camera)
-        return Math.abs(p.x) < 1.0 && p.y < top && p.y > bottom
+        return Math.abs(p.x) < 0.96 && p.y < top && p.y > bottom
       })
       if (fits) break
       d += 0.12
     }
     this.baseDist = d
     this.yaw = -0.12
-    this.pitch = 0.66
+    this.pitch = pitch
     this.zoom = 1
     this.applyOrbit()
     this.camPos.copy(this.camera.position)
@@ -613,7 +674,8 @@ export class TableScene {
       this.board.remove(p.pivot, p.blob)
     }
     for (let i = this.pieces.length; i < dominoes.length; i++) {
-      const body = new Mesh(this.geo, i === 0 ? this.starter : this.paints[Math.floor((i - 1) / 3) % this.paints.length])
+      const d = dominoes[i]
+      const body = new Mesh(this.geo, i === 0 ? this.starter : d.stroke === -2 ? this.fixedMat : this.paints[Math.floor((i - 1) / 3) % this.paints.length])
       body.castShadow = true
       body.receiveShadow = true
       body.position.set(0, H / 2, -THICK / 2)
@@ -770,6 +832,7 @@ export class TableScene {
       toy.dome.rotation.z = Math.sin(age * 38) * 0.05 * Math.exp(-age * 3)
       toy.metal.emissiveIntensity = 0.35 * Math.exp(-age * 2.5)
     }
+    for (const b of this.badges) b.quaternion.copy(this.camera.quaternion).premultiply(b.parent!.getWorldQuaternion(new Quaternion()).invert())
     if (this.startRing) {
       ;(this.startRing.material as MeshBasicMaterial).opacity = this.fall ? 0 : 0.25 + 0.2 * Math.sin(t * 3.2)
     }

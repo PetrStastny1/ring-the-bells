@@ -25,5 +25,7 @@
   "back": "Back",
   "replay": "Replay",
   "levels": "Levels",
-  "newWorld": "New table"
+  "newWorld": "New table",
+  "wrongOrder": "The bells rang out of order",
+  "gongOnce": "The gong needs two rows"
 }

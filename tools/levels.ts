@@ -13,7 +13,7 @@ interface PlanLevel {
   elements?: string[]
 }
 interface PlanWorld {
-  id: number
+  id: string
   nameEn: string
   nameCs: string
   table: string
@@ -36,6 +36,21 @@ function kindOf(word: string): Block['kind'] | null {
   if (/box|krab|block|kost|crate|bedn|tin|plech|chest/.test(w)) return 'box'
   return null
 }
+/** The designer's elements mapped onto what the engine has today (the bigger ones come in an update). */
+function elementsOf(list: string[], world: number): Partial<Recipe> {
+  const has = (...names: string[]) => names.some((n) => list.includes(n))
+  return {
+    rotated: world >= 1,
+    fixed: has('fixedPieces', 'cornerPiece', 'switchGate', 'plateau', 'ramp'),
+    fragile: has('fragile', 'gap', 'switchGate') ? 1 + (world > 6 ? 1 : 0) : 0,
+    ordered: has('orderedBells', 'syncPair', 'colours'),
+    gong: has('doubleBell', 'marbleRun', 'giantDomino'),
+  }
+}
+
+/** The designer's table materials mapped onto the surfaces we have (tools/assets/build.py). */
+const TABLE_OF: Record<string, string> = { oak: 'oak', walnut: 'walnut', linen: 'gingham', 'painted-white': 'white', 'worn-wood': 'walnut', bamboo: 'bamboo', marble: 'stone', 'black-oak': 'blackoak', planks: 'planks', concrete: 'concrete' }
+
 const PALETTES: string[][] = [
   ['#8f3a33', '#2f5d6f', '#3b5e45', '#c9a25a'],
   ['#5b6c8f', '#b8613e', '#e3d6c0', '#3f4a3c'],
@@ -45,8 +60,9 @@ const PALETTES: string[][] = [
 const out: { worlds: { id: number; nameEn: string; nameCs: string; table: string }[]; levels: (Level & { world: number; solution: { x: number; z: number; a: number }[] })[] } = { worlds: [], levels: [] }
 let id = 0
 const t0 = Date.now()
-for (const w of plan.worlds) {
-  out.worlds.push({ id: w.id, nameEn: w.nameEn, nameCs: w.nameCs, table: w.table })
+for (const [wi, w] of plan.worlds.entries()) {
+  const wn = wi + 1
+  out.worlds.push({ id: wn, nameEn: w.nameEn, nameCs: w.nameCs, table: TABLE_OF[w.table] ?? 'oak' })
   const decor = [...new Set(w.decor.map(kindOf).filter((k): k is Block['kind'] => k !== null))]
   if (decor.length === 0) decor.push('books')
   for (const pl of w.levels) {
@@ -61,10 +77,19 @@ for (const w of plan.worlds) {
       decor,
       slack: Math.max(0.05, Math.min(1, pl.slack)),
       minUsed: Math.round(7 + k * 18),
-      colours: PALETTES[w.id % PALETTES.length],
+      colours: PALETTES[wn % PALETTES.length],
+      ...elementsOf(pl.elements ?? [], wn),
     }
     let g = generate(recipe)
     // A recipe that cannot be met is eased step by step (fewer obstacles, then a shorter row) rather than dropped.
+    // Elements that do not fit this layout's size are dropped before the table is simplified.
+    for (const k of ['fixed', 'ordered', 'gong'] as const) {
+      if (!g && recipe[k]) {
+        console.log(`level ${id}: without ${k}`)
+        recipe[k] = false
+        g = generate(recipe)
+      }
+    }
     while (!g && recipe.obstacles > 0) {
       recipe.obstacles--
       g = generate(recipe)
@@ -74,9 +99,12 @@ for (const w of plan.worlds) {
       g = generate(recipe)
     }
     if (!g) throw new Error(`level ${id} could not be generated`)
-    const sol = g.solution.dominoes.slice(1).map((d) => ({ x: +d.x.toFixed(4), z: +d.z.toFixed(4), a: +d.a.toFixed(5) }))
-    out.levels.push({ ...g.level, id, world: w.id, solution: sol })
-    if (id % 20 === 0) console.log(`world ${w.id}: up to level ${id}, ${((Date.now() - t0) / 1000).toFixed(1)} s`)
+    const nFixed = g.level.fixed?.length ?? 0
+    const round = (d: { x: number; z: number; a: number }) => ({ x: +d.x.toFixed(4), z: +d.z.toFixed(4), a: +d.a.toFixed(5) })
+    if (g.level.fixed) g.level.fixed = g.level.fixed.map((d) => ({ ...round(d), stroke: -2 }))
+    const sol = g.solution.dominoes.slice(1 + nFixed).map(round)
+    out.levels.push({ ...g.level, id, world: wn, solution: sol })
+    if (id % 20 === 0) console.log(`world ${wn}: up to level ${id}, ${((Date.now() - t0) / 1000).toFixed(1)} s`)
   }
 }
 void KINDS

@@ -1,6 +1,6 @@
 // The fall of the chain, worked out in advance: who falls when, how far, and which bells ring.
 // Deterministic and purely geometric, so the same layout always plays the same way.
-import { angleDiff, BELL_RADIUS, dist, H, PUSH_CONE, REACH, type Domino, type Level } from './board.ts'
+import { angleDiff, BELL_RADIUS, dist, H, lineBlocked, PUSH_CONE, REACH, type Domino, type Level } from './board.ts'
 
 /** Seconds a domino takes to tip over once pushed. */
 export const FALL_TIME = 0.24
@@ -32,6 +32,8 @@ export interface Topple {
   /** Seconds until the last domino lies still. */
   end: number
   allRung: boolean
+  /** Why the level is not won although the chain ran: bells out of order, or a gong struck only once. */
+  fault?: 'order' | 'gong'
 }
 
 function pushes(from: Domino, fa: number, to: Domino): boolean {
@@ -58,6 +60,7 @@ export function topple(level: Level, dominoes: readonly Domino[], first = 0): To
     for (let j = 0; j < n; j++) {
       if (done.has(j) || j === i) continue
       if (!pushes(dominoes[i], fi.a, dominoes[j])) continue
+      if (lineBlocked(level, dominoes[i], dominoes[j])) continue
       const facing = angleDiff(dominoes[j].a, fi.a)
       let a: number
       if (Math.abs(facing) <= SIDE_ON) a = dominoes[j].a
@@ -89,29 +92,43 @@ export function topple(level: Level, dominoes: readonly Domino[], first = 0): To
   }
   const final = tiltsAt({ falls, rings: [], end: Infinity, allRung: false }, dominoes, Infinity)
   falls.forEach((f, i) => (f.tilt = final[i]))
-  // Bells: struck when a falling domino's top sweeps through the bell.
+  // Bells: struck when a falling domino's top sweeps through the bell. A gong needs strikes from several dominoes.
   const rings: Ring[] = []
+  let gongShort = false
   level.bells.forEach((b, bi) => {
-    let at = Infinity
+    const strikes: number[] = []
     for (let i = 0; i < n; i++) {
       const fi = falls[i]
       if (!Number.isFinite(fi.start)) continue
       const d = dominoes[i]
       const reach = H * Math.sin(fi.tilt) + 0.1
-      // Closest point of the swept top (the segment from the base to the landing point) to the bell.
       const ex = Math.cos(fi.a)
       const ez = Math.sin(fi.a)
       const along = Math.max(0, Math.min(reach, (b.x - d.x) * ex + (b.z - d.z) * ez))
       const px = d.x + ex * along
       const pz = d.z + ez * along
-      if (Math.hypot(b.x - px, b.z - pz) <= BELL_RADIUS + 0.3 && along > 0.1) at = Math.min(at, fi.start + FALL_TIME * 0.8)
+      if (Math.hypot(b.x - px, b.z - pz) <= BELL_RADIUS + 0.3 && along > 0.1) strikes.push(fi.start + FALL_TIME * 0.8)
     }
-    if (Number.isFinite(at)) rings.push({ bell: bi, at })
+    strikes.sort((p, q) => p - q)
+    const need = b.hits ?? 1
+    if (strikes.length >= need) rings.push({ bell: bi, at: strikes[need - 1] })
+    else if (strikes.length > 0 && need > 1) gongShort = true
   })
   rings.sort((p, q) => p.at - q.at)
+  // Numbered bells must ring 1, 2, 3 ... (each at least a hand-off after the one before).
+  const numbered = rings.filter((r) => level.bells[r.bell].order !== undefined)
+  let inOrder = true
+  for (let k = 1; k < numbered.length; k++) {
+    const a = numbered[k - 1]
+    const b = numbered[k]
+    if ((level.bells[b.bell].order ?? 0) < (level.bells[a.bell].order ?? 0) || b.at - a.at < HANDOFF * 0.9) inOrder = false
+  }
+  for (const r of numbered) if (level.bells[r.bell].order !== numbered.indexOf(r) + 1) inOrder = false
   let end = 0
   for (const f of falls) if (Number.isFinite(f.start)) end = Math.max(end, f.start + FALL_TIME)
-  return { falls, rings, end, allRung: rings.length === level.bells.length }
+  const all = rings.length === level.bells.length
+  const fault = all && !inOrder ? 'order' : !all && gongShort ? 'gong' : undefined
+  return { falls, rings, end, allRung: all && inOrder, fault }
 }
 
 const THICK = 0.16

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { SOLUTIONS } from '../src/game/logic/solutions.ts'
+import { LEVELS } from '../src/content/campaign.ts'
 
 type Hook = { state: () => { phase: string; placed: number; rung: number[] }; screen: (p: { x: number; z: number }) => { x: number; y: number } }
 
@@ -14,7 +14,7 @@ test('the first table: draw the row, push, every toy goes off and the win card s
   await expect(page.locator('.brick-pill')).toBeVisible()
   await expect(page.getByRole('button', { name: /Paused|Pauza/ })).toBeVisible()
   const pts = []
-  for (const p of SOLUTIONS[0][0]) pts.push(await page.evaluate((q) => (window as unknown as { topple: Hook }).topple.screen(q), p))
+  for (const p of [LEVELS[0].start, ...LEVELS[0].solution]) pts.push(await page.evaluate((q) => (window as unknown as { topple: Hook }).topple.screen(q), p))
   await page.mouse.move(pts[0].x, pts[0].y)
   await page.mouse.down()
   for (let i = 1; i < pts.length; i++) {

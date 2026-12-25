@@ -1,6 +1,6 @@
 // Screens, HUD and input. Owns the game state; the scene only draws it.
 import { anchorAt, Stroke, stars, type Domino, type Level, type Vec } from '../game/logic/board.ts'
-import { LEVELS, PER_WORLD, WORLDS, solutionDominoes } from '../content/campaign.ts'
+import { LEVELS, PER_WORLD, WORLDS, solutionDominoes, startDominoes } from '../content/campaign.ts'
 import { FALL_TIME, topple, type Topple } from '../game/logic/topple.ts'
 import { TableScene } from '../render/scene.ts'
 import * as sound from '../audio.ts'
@@ -83,13 +83,14 @@ export class App {
     requestAnimationFrame(loop)
     // Test hook: drives the game from Playwright without touching the rules.
     ;(window as unknown as { topple: unknown }).topple = {
-      state: () => ({ phase: this.phase, level: this.level.id, placed: this.dominoes.length - 1, rung: [...this.rung], paused: this.paused }),
+      state: () => ({ phase: this.phase, level: this.level.id, placed: this.used(), rung: [...this.rung], paused: this.paused }),
       screen: (p: Vec) => this.scene.toScreen(p),
       advance: (dt: number) => this.tick(dt),
       // Captures: stand the first n dominoes of the solver's row (the network grows the way a player builds it).
       placeSolution: (n: number) => {
         if (this.phase !== 'build') return
-        this.dominoes = solutionDominoes(LEVELS[this.li]).slice(0, n + 1)
+        const base = 1 + (LEVELS[this.li].fixed?.length ?? 0)
+        this.dominoes = solutionDominoes(LEVELS[this.li]).slice(0, n + base)
         this.strokes = [1]
         this.scene.sync(this.dominoes)
         this.updateHud()
@@ -140,6 +141,11 @@ export class App {
     bar.appendChild(button('btn round', icon('settings', 24), t('settings'), () => this.openSettings()))
     this.ui.appendChild(bar)
     this.ui.appendChild(wrap)
+  }
+
+  /** Dominoes the player has stood (not the start or the fixed pieces). */
+  private used(): number {
+    return this.dominoes.length - 1 - (this.level.fixed?.length ?? 0)
   }
 
   private starTotal(): number {
@@ -194,7 +200,7 @@ export class App {
   private loadLevel(i: number, hint: boolean): void {
     this.li = i
     this.level = LEVELS[i]
-    this.dominoes = [{ ...this.level.start }]
+    this.dominoes = startDominoes(this.level)
     this.strokes = []
     this.result = null
     this.rung.clear()
@@ -228,7 +234,7 @@ export class App {
 
   private updateHud(): void {
     if (!this.hud) return
-    const used = this.dominoes.length - 1
+    const used = this.used()
     const left = this.level.bricks - used
     const span = this.hud.counter.querySelector('span')!
     span.textContent = String(left)
@@ -336,7 +342,7 @@ export class App {
   private restart(): void {
     if (this.phase === 'title') return
     this.closeResult()
-    this.dominoes = [{ ...this.level.start }]
+    this.dominoes = startDominoes(this.level)
     this.strokes = []
     this.rung.clear()
     this.scene.reset(this.dominoes)
@@ -346,7 +352,7 @@ export class App {
   }
 
   private go(): void {
-    if (this.phase !== 'build' || this.dominoes.length < 2) return
+    if (this.phase !== 'build' || this.used() < 1) return
     sound.unlockAudio()
     this.result = topple(this.level, this.dominoes)
     this.scene.play(this.result, this.dominoes, true)
@@ -362,7 +368,7 @@ export class App {
   private finish(): void {
     const r = this.result!
     this.phase = 'result'
-    const used = this.dominoes.length - 1
+    const used = this.used()
     const card = el('div', 'result')
     if (r.allRung) {
       const s = stars(this.level, used)
@@ -386,7 +392,7 @@ export class App {
     } else {
       card.classList.add('fail')
       card.appendChild(el('div', 'fail-bell', icon('bell', 52)))
-      card.appendChild(el('h2', '', t('silent')))
+      card.appendChild(el('h2', '', r.fault === 'order' ? t('wrongOrder') : r.fault === 'gong' ? t('gongOnce') : t('silent')))
       const row = el('div', 'result-buttons')
       row.appendChild(button('btn', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
       row.appendChild(button('btn primary wide', `${icon('undo-2', 22)}<span>${t('edit')}</span>`, t('edit'), () => this.editAgain()))
@@ -458,7 +464,7 @@ export class App {
       return
     }
     this.hand.classList.add('on')
-    if (this.dominoes.length > 1) {
+    if (this.used() > 0) {
       const b = this.hud?.push.getBoundingClientRect()
       if (b) {
         const press = (this.clock * 1.6) % 1
@@ -534,7 +540,7 @@ export class App {
         return
       }
       this.down = { x: e.clientX, y: e.clientY, anchor, moved: false }
-      this.stroke = new Stroke(this.level, this.dominoes, anchor, this.strokes.length, () => this.level.bricks - (this.dominoes.length - 1))
+      this.stroke = new Stroke(this.level, this.dominoes, anchor, this.strokes.length, () => this.level.bricks - this.used())
       this.strokeStart = this.dominoes.length
     })
     canvas.addEventListener('pointermove', (e) => {
@@ -571,7 +577,7 @@ export class App {
       if (!this.down) return
       const placed = this.stroke?.placed.length ?? 0
       if (placed > 0) this.strokes.push(this.strokeStart)
-      else if (!this.down.moved && this.down.anchor === 0 && this.dominoes.length > 1) this.go()
+      else if (!this.down.moved && this.down.anchor === 0 && this.used() > 0) this.go()
       this.down = null
       this.stroke = null
       this.updateHud()
@@ -603,6 +609,6 @@ export class App {
     this.marker.classList.remove('show')
     void this.marker.offsetWidth
     this.marker.classList.add('show')
-    if (this.phase === 'build' && this.dominoes.length === 1) this.hud?.label.classList.add('nudge')
+    if (this.phase === 'build' && this.used() === 0) this.hud?.label.classList.add('nudge')
   }
 }

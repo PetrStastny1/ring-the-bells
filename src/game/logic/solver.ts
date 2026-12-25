@@ -1,7 +1,7 @@
 // A level solver: finds a domino network that rings every bell, using the same placement rules as a finger
 // (spacing, turn limits, branches, collisions). Used offline to prove generated levels and set their budgets.
 // Pure and deterministic.
-import { angleDiff, BELL_RADIUS, blockedAt, BRANCH_TURN, dist, H, REACH, SPACING, STEP_TURN, type Domino, type Level, type Vec } from './board.ts'
+import { angleDiff, BELL_RADIUS, blockedAt, BRANCH_TURN, dist, H, lineBlocked, REACH, SPACING, STEP_TURN, type Domino, type Level, type Vec } from './board.ts'
 import { topple } from './topple.ts'
 
 const STEP_TURNS = [-1, -0.5, 0, 0.5, 1].map((k) => k * STEP_TURN)
@@ -46,7 +46,7 @@ function connect(level: Level, network: Domino[], bell: Vec, stroke: number, lim
         const a = d.a + t
         const x = d.x + Math.cos(a) * step
         const z = d.z + Math.sin(a) * step
-        if (blockedAt(level, network, { x, z }, new Set([i]))) continue
+        if (blockedAt(level, network, { x, z }, new Set([i])) || lineBlocked(level, d, { x, z })) continue
         // Only one of the standing neighbours may be within reach of a new branch's first domino from behind;
         // the topple check at the end rejects anything that does not actually fall.
         const n: Node = { x, z, a, g: 1, f: 1 + h(x, z), parent: null, root: i }
@@ -83,7 +83,7 @@ function connect(level: Level, network: Domino[], bell: Vec, stroke: number, lim
       const a = cur.a + t
       const x = cur.x + Math.cos(a) * SPACING
       const z = cur.z + Math.sin(a) * SPACING
-      if (blockedAt(level, others, { x, z }, NONE)) continue
+      if (blockedAt(level, others, { x, z }, NONE) || lineBlocked(level, cur, { x, z })) continue
       if (dist({ x, z }, { x: cur.x, z: cur.z }) < 0.3) continue
       open.push({ x, z, a, g: cur.g + 1, f: cur.g + 1 + h(x, z), parent: cur, root: cur.root })
     }
@@ -96,28 +96,32 @@ export interface Solution {
   used: number
 }
 
-/** Rings every bell, nearest bell first, each row growing from the best domino of the network so far. */
+/** Rings every bell (a gong twice), nearest first, each row growing from the best domino of the network so far. */
 export function solve(level: Level, limit = 400): Solution | null {
-  const net: Domino[] = [{ ...level.start, stroke: -1 }]
-  const left = level.bells.map((_, i) => i)
+  const net: Domino[] = [{ ...level.start, stroke: -1 }, ...(level.fixed ?? []).map((d) => ({ ...d, stroke: -2 }))]
+  const fixed = net.length - 1
+  // One entry per strike needed: a gong appears twice.
+  const left: number[] = []
+  level.bells.forEach((b, i) => {
+    for (let k = 0; k < (b.hits ?? 1); k++) left.push(i)
+  })
   let stroke = 0
   while (left.length) {
-    // Try the bells in order of distance to the network; take the first that connects.
     left.sort((p, q) => Math.min(...net.map((d) => dist(d, level.bells[p]))) - Math.min(...net.map((d) => dist(d, level.bells[q]))))
     let done = -1
-    for (const bi of left) {
-      const row = connect(level, net, level.bells[bi], stroke, limit - (net.length - 1))
+    for (let k = 0; k < left.length; k++) {
+      const row = connect(level, net, level.bells[left[k]], stroke, limit - (net.length - 1 - fixed))
       if (row) {
         net.push(...row)
-        done = bi
+        done = k
         break
       }
     }
     if (done < 0) return null
-    left.splice(left.indexOf(done), 1)
+    left.splice(done, 1)
     stroke++
   }
   const t = topple(level, net)
   if (!t.allRung || t.falls.some((f) => !Number.isFinite(f.start))) return null
-  return { dominoes: net, used: net.length - 1 }
+  return { dominoes: net, used: net.length - 1 - fixed }
 }

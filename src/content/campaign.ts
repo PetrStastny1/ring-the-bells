@@ -20,5 +20,10 @@ export const LEVELS: CampaignLevel[] = data.levels as unknown as CampaignLevel[]
 export const PER_WORLD = 20
 
 export function solutionDominoes(l: CampaignLevel): Domino[] {
-  return [{ ...l.start, stroke: -1 }, ...l.solution.map((d) => ({ ...d, stroke: 0 }))]
+  return [...startDominoes(l), ...l.solution.map((d) => ({ ...d, stroke: 0 }))]
+}
+
+/** What stands on the table before the player builds: the start domino and any fixed pieces. */
+export function startDominoes(l: Level): Domino[] {
+  return [{ ...l.start, stroke: -1 }, ...(l.fixed ?? []).map((d) => ({ ...d, stroke: -2 }))]
 }

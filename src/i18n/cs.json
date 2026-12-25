@@ -25,5 +25,7 @@
   "back": "Zpět",
   "replay": "Záznam",
   "levels": "Úrovně",
-  "newWorld": "Nový stůl"
+  "newWorld": "Nový stůl",
+  "wrongOrder": "Zvonky zazvonily ve špatném pořadí",
+  "gongOnce": "Gong potřebuje zásah ze dvou řad"
 }
