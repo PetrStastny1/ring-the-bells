@@ -268,7 +268,7 @@ export class App {
         if (!LEVELS[i]) break
         const open = this.isOpen(i)
         const got = this.save.stars[LEVELS[i].id] ?? 0
-        const b = button(`level-tile${open ? '' : ' locked'}`, `<b>${i + 1}</b><span class="mini-stars">${[0, 1, 2].map((s2) => `<i class="${s2 < got ? 'on' : ''}">${icon('star', 12)}</i>`).join('')}</span>${open ? '' : `<em>${icon('lock', 16)}</em>`}`, t('level', { n: i + 1 }), () => {
+        const b = button(`level-tile${open ? '' : ' locked'}`, `${open ? `<b>${i + 1}</b>` : ''}<span class="mini-stars">${[0, 1, 2].map((s2) => `<i class="${s2 < got ? 'on' : ''}">${icon('star', 12)}</i>`).join('')}</span>${open ? '' : `<em>${icon('lock', 16)}</em>`}`, t('level', { n: i + 1 }), () => {
           if (!open) return
           this.closeSheet()
           this.start(i)
@@ -504,6 +504,14 @@ export class App {
       const gain = el('div', 'coin-pill gain', `${icon('coins', 22)}<span>${t('coins', { n: coins })}</span>`)
       card.appendChild(gain)
       if (chest) card.appendChild(this.chestCard(chest))
+      const row = el('div', 'result-buttons')
+      row.appendChild(button('btn', icon('film', 24), t('replay'), () => this.replay()))
+      row.appendChild(button('btn', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
+      if (this.dailyDay !== null) row.appendChild(button('btn primary wide', `${icon('house', 22)}<span>${t('menu')}</span>`, t('menu'), () => this.showTitle()))
+      else if (this.li < LEVELS.length - 1) row.appendChild(button('btn primary wide', `<span>${t('next')}</span>${icon('arrow-right', 24)}`, t('next'), () => this.next()))
+      else row.appendChild(button('btn primary wide', `${icon('house', 22)}<span>${t('comingSoon')}</span>`, t('menu'), () => this.showTitle()))
+      card.appendChild(row)
+      // The rewarded ad sits under Next and is smaller: carrying on never needs it.
       if (this.platform.adsEnabled && coins >= 20) {
         const twice = button('btn ad', `${icon('clapperboard', 22)}<span>${t('doubleCoins')} +${coins}</span>`, t('doubleCoins'), async () => {
           twice.disabled = true
@@ -519,13 +527,6 @@ export class App {
         })
         card.appendChild(twice)
       }
-      const row = el('div', 'result-buttons')
-      row.appendChild(button('btn', icon('film', 24), t('replay'), () => this.replay()))
-      row.appendChild(button('btn', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
-      if (this.dailyDay !== null) row.appendChild(button('btn primary wide', `${icon('house', 22)}<span>${t('menu')}</span>`, t('menu'), () => this.showTitle()))
-      else if (this.li < LEVELS.length - 1) row.appendChild(button('btn primary wide', `<span>${t('next')}</span>${icon('arrow-right', 24)}`, t('next'), () => this.next()))
-      else row.appendChild(button('btn primary wide', `${icon('house', 22)}<span>${t('comingSoon')}</span>`, t('menu'), () => this.showTitle()))
-      card.appendChild(row)
     } else {
       card.classList.add('fail')
       card.appendChild(el('div', 'fail-bell', icon('bell', 52)))
@@ -553,7 +554,8 @@ export class App {
 
   /** On to the next level, with a short portal ad every third win (none on CrazyGames before Full Launch). */
   private async next(): Promise<void> {
-    if (this.sinceAd >= 3 && this.platform.adsEnabled) {
+    // Poki decides how often an ad may play, so it is offered at every Next; elsewhere every third win.
+    if (this.platform.adsEnabled && (this.platform.name === 'poki' || this.sinceAd >= 3)) {
       this.sinceAd = 0
       await this.platform.midgame({ started: () => sound.setSound(false), ended: () => sound.setSound(this.save.sound && !this.platform.forcedMute()) })
     }
@@ -745,6 +747,8 @@ export class App {
     canvas.addEventListener('pointerup', up)
     canvas.addEventListener('pointercancel', up)
     window.addEventListener('keydown', (e) => {
+      // Space and the arrows never scroll the portal page around the game.
+      if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].includes(e.key) && !(e.target instanceof HTMLButtonElement)) e.preventDefault()
       if (e.key === 'Escape') {
         if (this.sheet) this.closeSheet()
         else this.pause()

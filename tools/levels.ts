@@ -2,7 +2,8 @@
 // the solver (its row is stored so the tests replay it). Usage: node tools/levels.ts
 import { readFileSync, writeFileSync } from 'node:fs'
 import { generate, type Recipe } from '../src/game/logic/generate.ts'
-import type { Block, Level } from '../src/game/logic/board.ts'
+import { blockedAt, type Block, type Domino, type Level } from '../src/game/logic/board.ts'
+import { topple } from '../src/game/logic/topple.ts'
 
 interface PlanLevel {
   n: number
@@ -120,6 +121,8 @@ for (const [wi, w] of plan.worlds.entries()) {
     }
     if (!g) throw new Error(`level ${id} could not be generated`)
     const nFixed = g.level.fixed?.length ?? 0
+    // Bare early tables get a few ornaments well clear of the row, so the first screens look lived in.
+    if (g.level.blocks.length < 3) dress(g.level, g.solution.dominoes, decor, PALETTES[wn % PALETTES.length])
     const round = (d: { x: number; z: number; a: number }) => ({ x: +d.x.toFixed(4), z: +d.z.toFixed(4), a: +d.a.toFixed(5) })
     if (g.level.fixed) g.level.fixed = g.level.fixed.map((d) => ({ ...round(d), stroke: d.stroke, ...(d.size ? { size: d.size } : {}) }))
     if (g.level.decks) g.level.decks = g.level.decks.map((d) => ({ ...d, x: +d.x.toFixed(4), z: +d.z.toFixed(4), hw: +d.hw.toFixed(4), hd: +d.hd.toFixed(4), angle: +d.angle.toFixed(5) }))
@@ -133,3 +136,26 @@ for (const [wi, w] of plan.worlds.entries()) {
 void KINDS
 writeFileSync(new URL('../src/content/levels.json', import.meta.url), JSON.stringify(out))
 console.log(`${out.levels.length} levels`)
+
+/** Adds up to three round ornaments that stay clear of the solver's row, the start and the bells. */
+function dress(level: Level, ds: Domino[], decor: Block['kind'][], colours: string[]): void {
+  const round = decor.filter((k) => k === 'mug' || k === 'plant' || k === 'vase' || k === 'bowl' || k === 'candle')
+  const kinds = round.length ? round : (['mug', 'plant'] as Block['kind'][])
+  let placed = 0
+  for (let k = 0; k < 80 && placed < 3; k++) {
+    const t = k * 2.399
+    const r = 0.45 + (k % 7) / 7 * 0.5
+    const p = { x: Math.cos(t) * level.hw * r, z: Math.sin(t) * level.hd * r }
+    const near = [...ds, ...level.bells].some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.5)
+    const crowd = level.blocks.some((b) => Math.hypot(b.x - p.x, b.z - p.z) < b.hw + 1.2)
+    if (near || crowd || Math.abs(p.x) > level.hw - 0.8 || Math.abs(p.z) > level.hd - 0.8) continue
+    const kind = kinds[placed % kinds.length]
+    const hw = kind === 'plant' ? 0.38 : kind === 'bowl' ? 0.42 : 0.3
+    const b: Block = { x: +p.x.toFixed(3), z: +p.z.toFixed(3), hw, hd: hw, h: kind === 'plant' ? 1.0 : 0.7, colour: colours[placed % colours.length], kind, round: true }
+    const trial = { ...level, blocks: [...level.blocks, b] }
+    if (!topple(trial, ds).allRung) continue
+    if (ds.some((d, i) => d.stroke >= 0 && blockedAt(trial, ds, d, new Set([i])))) continue
+    level.blocks.push(b)
+    placed++
+  }
+}

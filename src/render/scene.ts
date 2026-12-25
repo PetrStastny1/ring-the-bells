@@ -71,7 +71,7 @@ const THICK = 0.16
 const WIDE = 0.5
 /** The table runs this far past the play area on every side. */
 const RIM_X = 16
-const RIM_Z = 13
+const RIM_Z = 6
 
 function rng(seed: number): () => number {
   let s = seed >>> 0
@@ -861,9 +861,9 @@ export class TableScene {
     this.camera.fov = aspect < 1 ? 42 : 32
     const corners: Vector3[] = []
     for (const y of [0, 0.7]) for (const x of [x0, x1]) for (const z of [z0, z1]) corners.push(new Vector3(x, y, z))
-    const pitch = aspect < 1 ? 0.62 : 0.66
-    const top = aspect < 1 ? 0.7 : this.height < 500 ? 0.5 : 0.62
-    const bottom = aspect < 1 ? -0.66 : -0.7
+    const pitch = aspect < 1 ? 0.62 : 0.42
+    const top = aspect < 1 ? 0.7 : this.height < 500 ? 0.4 : 0.45
+    const bottom = aspect < 1 ? -0.66 : -0.82
     const fit = (yaw: number): number => {
       // Find the distance at which the box fits, then slide the aim so the box sits in the middle of the
       // allowed window (a turned view throws it off centre), and fit again.
