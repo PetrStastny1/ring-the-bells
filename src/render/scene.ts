@@ -23,6 +23,9 @@ import {
   Plane,
   PlaneGeometry,
   Quaternion,
+  QuadraticBezierCurve3,
+  TubeGeometry,
+  TorusKnotGeometry,
   PMREMGenerator,
   Raycaster,
   RepeatWrapping,
@@ -48,8 +51,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import type { BellSkin, DominoSkin } from '../game/logic/rewards.ts'
-import { FRAGILE_CLEAR, H, type Bell, type Block, type Domino, type Level, type Vec } from '../game/logic/board.ts'
-import { tiltsAt, type Topple } from '../game/logic/topple.ts'
+import { FRAGILE_CLEAR, H, type Bell, type Block, type Domino, type Gate, type Level, type Vec } from '../game/logic/board.ts'
+import { GATE_DELAY, tiltsAt, type Topple } from '../game/logic/topple.ts'
 import roomHdr from '../assets/room.hdr?url'
 import roomJpg from '../assets/room.jpg?url'
 // Every world's room photo and table surface, by file name (rooms/w3.jpg, tables/walnut_diff.jpg ...).
@@ -181,6 +184,28 @@ function marbleTexture(): Texture {
   return t
 }
 
+/** Red and white diagonal stripes for a barrier arm. */
+function stripeTexture(): Texture {
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 32
+  const g = c.getContext('2d')!
+  g.fillStyle = '#f4efe6'
+  g.fillRect(0, 0, 256, 32)
+  g.fillStyle = '#d63a2f'
+  for (let x = -32; x < 256; x += 64) {
+    g.beginPath()
+    g.moveTo(x, 32)
+    g.lineTo(x + 32, 0)
+    g.lineTo(x + 64, 0)
+    g.lineTo(x + 32, 32)
+    g.fill()
+  }
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  return t
+}
+
 /** White glowing border on black (each face of a domino gets its own frame), with a faint glow inside. */
 function neonEdgeTexture(): Texture {
   const c = document.createElement('canvas')
@@ -260,6 +285,8 @@ export class TableScene {
   private readonly pieces: Piece[] = []
   private readonly toys: Toy[] = []
   private readonly badges: Mesh[] = []
+  /** Barriers: the arm that lifts and the switch lever that flips. */
+  private readonly gateParts: { lift: Group; lever: Group }[] = []
   private readonly sparks: Spark[] = []
   private readonly paints: Material[] = []
   /** The dominoes' look now: the painted set or a bought skin. */
@@ -420,6 +447,7 @@ export class TableScene {
     this.pieces.length = 0
     this.toys.length = 0
     this.badges.length = 0
+    this.gateParts.length = 0
     this.hintDots = null
     const { hw, hd } = level
     const tw = hw + RIM_X
@@ -431,6 +459,8 @@ export class TableScene {
     this.board.add(top)
     for (const b of level.blocks) this.board.add(this.decor(b))
     level.bells.forEach((b) => this.bell(b))
+    for (const g of level.gates ?? []) this.gate(g)
+    this.ribbons(level)
     this.startRing = new Mesh(new RingGeometry(0.34, 0.42, 48), new MeshBasicMaterial({ color: '#fff1cf', transparent: true, opacity: 0.5, blending: AdditiveBlending, depthWrite: false }))
     this.startRing.rotation.x = -Math.PI / 2
     this.startRing.position.set(level.start.x, 0.01, level.start.z)
@@ -630,6 +660,62 @@ export class TableScene {
   }
 
   /** A chrome desk bell on a black stand, with a soft halo while it waits. */
+  /** A red and white barrier arm on a post, and the red switch that lifts it. */
+  private gate(g: Gate): void {
+    const len = Math.hypot(g.x2 - g.x1, g.z2 - g.z1)
+    const wood = new MeshPhysicalMaterial({ color: '#3a2417', roughness: 0.35, clearcoat: 1 })
+    const red = new MeshPhysicalMaterial({ color: '#d63a2f', roughness: 0.35, clearcoat: 0.8 })
+    const post = new Mesh(new CylinderGeometry(0.09, 0.11, 0.78, 20), red)
+    post.position.set(g.x1, 0.39, g.z1)
+    const cap = new Mesh(new CylinderGeometry(0.07, 0.08, 0.62, 16), wood)
+    cap.position.set(g.x2, 0.31, g.z2)
+    const yaw = new Group()
+    yaw.position.set(g.x1, 0.66, g.z1)
+    yaw.rotation.y = -Math.atan2(g.z2 - g.z1, g.x2 - g.x1)
+    const lift = new Group()
+    yaw.add(lift)
+    const arm = new Mesh(new RoundedBoxGeometry(len + 0.16, 0.15, 0.09, 2, 0.03), new MeshPhysicalMaterial({ map: stripeTexture(), roughness: 0.35, clearcoat: 0.8 }))
+    arm.position.x = len / 2
+    lift.add(arm)
+    // The switch: a red plate with a lever, struck like a bell.
+    const sw = new Group()
+    sw.position.set(g.sx, 0, g.sz)
+    sw.scale.setScalar(1.35)
+    const plate = new Mesh(new CylinderGeometry(0.4, 0.43, 0.08, 40), red)
+    plate.position.y = 0.04
+    const lever = new Group()
+    lever.position.y = 0.08
+    const stick = new Mesh(new CylinderGeometry(0.035, 0.035, 0.5, 12), new MeshPhysicalMaterial({ color: '#e8e2d6', metalness: 0.6, roughness: 0.25 }))
+    stick.position.y = 0.25
+    const knob = new Mesh(new SphereGeometry(0.09, 20, 12), red)
+    knob.position.y = 0.5
+    lever.add(stick, knob)
+    lever.rotation.z = 0.5
+    sw.add(this.blob(0, 0, 1.05, 1.05, 0.5), plate, lever)
+    for (const m of [post, cap, arm, plate, stick, knob]) m.castShadow = true
+    this.board.add(post, cap, yaw, sw)
+    this.gateParts.push({ lift, lever })
+  }
+
+  /** A gold ribbon between tied bells, so the pair reads as one. */
+  private ribbons(level: Level): void {
+    const groups = new Map<number, Bell[]>()
+    for (const b of level.bells) if (b.pair !== undefined) groups.set(b.pair, [...(groups.get(b.pair) ?? []), b])
+    for (const pair of groups.values()) {
+      for (let k = 1; k < pair.length; k++) {
+        const a = pair[k - 1]
+        const b = pair[k]
+        const mid = new Vector3((a.x + b.x) / 2, 0.05, (a.z + b.z) / 2)
+        const curve = new QuadraticBezierCurve3(new Vector3(a.x, 0.32, a.z), mid, new Vector3(b.x, 0.32, b.z))
+        const ribbon = new Mesh(new TubeGeometry(curve, 48, 0.035, 8), new MeshPhysicalMaterial({ color: '#e0b23c', roughness: 0.3, sheen: 1, sheenColor: '#fff0b0' }))
+        ribbon.castShadow = true
+        const bow = new Mesh(new TorusKnotGeometry(0.09, 0.03, 48, 8, 2, 3), ribbon.material)
+        bow.position.copy(curve.getPoint(0.5)).add(new Vector3(0, 0.05, 0))
+        this.board.add(ribbon, bow)
+      }
+    }
+  }
+
   private bell(b: Bell): void {
     const group = new Group()
     group.position.set(b.x, 0, b.z)
@@ -657,8 +743,10 @@ export class TableScene {
       group.scale.setScalar(1.6)
       dome.scale.set(1, 0.85, 1)
     }
-    if (b.order !== undefined || (b.hits ?? 1) > 1) {
-      const badge = new Mesh(new PlaneGeometry(0.5, 0.5), new MeshBasicMaterial({ map: badgeTexture(b.order !== undefined ? String(b.order) : '×2', b.order !== undefined ? '#2f6fd1' : '#c0392b'), transparent: true, depthWrite: false }))
+    if (b.order !== undefined || (b.hits ?? 1) > 1 || b.pair !== undefined) {
+      const text = b.order !== undefined ? String(b.order) : b.pair !== undefined ? '=' : '×2'
+      const colour = b.order !== undefined ? '#2f6fd1' : b.pair !== undefined ? '#c48a12' : '#c0392b'
+      const badge = new Mesh(new PlaneGeometry(0.5, 0.5), new MeshBasicMaterial({ map: badgeTexture(text, colour), transparent: true, depthWrite: false }))
       badge.position.y = 1.05
       badge.renderOrder = 5
       group.add(badge)
@@ -673,8 +761,9 @@ export class TableScene {
     // Frame what is on the table (start, bells, obstacles) with a margin, not the whole play area. On a tall
     // screen the camera may look along the table's other axis, whichever brings the level closer.
     const L = this.level
-    const xs = [L.start.x, ...L.bells.map((b) => b.x), ...L.blocks.flatMap((b) => [b.x - b.hw, b.x + b.hw])]
-    const zs = [L.start.z, ...L.bells.map((b) => b.z), ...L.blocks.flatMap((b) => [b.z - b.hd, b.z + b.hd])]
+    const gs = L.gates ?? []
+    const xs = [L.start.x, ...L.bells.map((b) => b.x), ...L.blocks.flatMap((b) => [b.x - b.hw, b.x + b.hw]), ...gs.flatMap((g) => [g.x1, g.x2, g.sx])]
+    const zs = [L.start.z, ...L.bells.map((b) => b.z), ...L.blocks.flatMap((b) => [b.z - b.hd, b.z + b.hd]), ...gs.flatMap((g) => [g.z1, g.z2, g.sz])]
     const x0 = Math.max(-L.hw, Math.min(...xs) - 0.7)
     const x1 = Math.min(L.hw, Math.max(...xs) + 0.7)
     const z0 = Math.max(-L.hd, Math.min(...zs) - 0.7)
@@ -817,7 +906,9 @@ export class TableScene {
       const body = new Mesh(this.geo, i === 0 ? this.starter : d.stroke === -2 ? this.fixedMat : this.skinMats[Math.floor((i - 1) / 3) % this.skinMats.length])
       body.castShadow = true
       body.receiveShadow = true
-      body.position.set(0, H / 2, -THICK / 2)
+      const size = d.size ?? 1
+      body.scale.setScalar(size)
+      body.position.set(0, (H * size) / 2, (-THICK * size) / 2)
       const pivot = new Group()
       pivot.add(body)
       const blob = this.blob(0, 0, 0.62, 0.3, 0.6)
@@ -830,13 +921,14 @@ export class TableScene {
   private place(p: Piece, d: Domino, a: number, tilt: number): void {
     const fx = Math.cos(a)
     const fz = Math.sin(a)
-    p.pivot.position.set(d.x + (fx * THICK) / 2, 0, d.z + (fz * THICK) / 2)
+    const size = d.size ?? 1
+    p.pivot.position.set(d.x + (fx * THICK * size) / 2, 0, d.z + (fz * THICK * size) / 2)
     p.pivot.rotation.set(tilt, Math.atan2(fx, fz), 0, 'YXZ')
     // The contact shadow follows the domino as it lies down.
     const s = Math.sin(tilt)
-    p.blob.position.set(d.x + fx * (H / 2) * s, 0.004, d.z + fz * (H / 2) * s)
+    p.blob.position.set(d.x + fx * ((H * size) / 2) * s, 0.004, d.z + fz * ((H * size) / 2) * s)
     p.blob.rotation.set(-Math.PI / 2, 0, -Math.atan2(fz, fx) + Math.PI / 2)
-    p.blob.scale.set(0.66, 0.3 + H * s * 0.95, 1)
+    p.blob.scale.set(0.66 * size, (0.3 + H * s * 0.95) * size, 1)
     ;(p.blob.material as MeshBasicMaterial).opacity = 0.6 - 0.25 * s
   }
 
@@ -971,6 +1063,13 @@ export class TableScene {
       toy.dome.rotation.z = Math.sin(age * 38) * 0.05 * Math.exp(-age * 3)
       toy.metal.emissiveIntensity = 0.35 * Math.exp(-age * 2.5)
     }
+    // Barriers lift (and switches flip) when the chain strikes them; they stay down while building.
+    this.gateParts.forEach((g, k) => {
+      const open = this.fall ? this.fall.result.gates[k] : Infinity
+      const lift = Math.max(0, Math.min(1, (this.fallTime - open) / 0.3))
+      g.lift.rotation.z = (lift * lift * (3 - 2 * lift) * Math.PI * 0.45)
+      g.lever.rotation.z = this.fallTime >= open - GATE_DELAY ? -0.5 : 0.5
+    })
     for (const b of this.badges) b.quaternion.copy(this.camera.quaternion).premultiply(b.parent!.getWorldQuaternion(new Quaternion()).invert())
     if (this.startRing) {
       ;(this.startRing.material as MeshBasicMaterial).opacity = this.fall ? 0 : 0.25 + 0.2 * Math.sin(t * 3.2)

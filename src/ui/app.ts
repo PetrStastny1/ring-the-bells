@@ -524,7 +524,7 @@ export class App {
     } else {
       card.classList.add('fail')
       card.appendChild(el('div', 'fail-bell', icon('bell', 52)))
-      card.appendChild(el('h2', '', r.fault === 'order' ? t('wrongOrder') : r.fault === 'gong' ? t('gongOnce') : t('silent')))
+      card.appendChild(el('h2', '', r.fault === 'order' ? t('wrongOrder') : r.fault === 'gong' ? t('gongOnce') : r.fault === 'sync' ? t('syncApart') : t('silent')))
       const row = el('div', 'result-buttons')
       row.appendChild(button('btn', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
       row.appendChild(button('btn primary wide', `${icon('undo-2', 22)}<span>${t('edit')}</span>`, t('edit'), () => this.editAgain()))

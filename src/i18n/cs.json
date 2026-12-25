@@ -54,5 +54,6 @@
   "skin_silver": "Stříbro",
   "skin_copper": "Měď",
   "skin_rose": "Růžové zlato",
-  "skin_black": "Černý chrom"
+  "skin_black": "Černý chrom",
+  "syncApart": "Svázané zvonky musí zazvonit zároveň"
 }

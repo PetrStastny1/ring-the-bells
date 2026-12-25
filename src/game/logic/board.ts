@@ -13,6 +13,8 @@ export interface Domino {
   a: number
   /** Index of the stroke that placed it; -1 for the starting domino. */
   stroke: number
+  /** 2 for a giant domino: twice the height and reach (fixed pieces only). */
+  size?: number
 }
 
 /** A toy the chain must set off: a bell rings, a lamp lights, a windmill turns. */
@@ -24,6 +26,19 @@ export interface Bell {
   order?: number
   /** A gong needs this many strikes, from different dominoes (default 1). */
   hits?: number
+  /** Bells with the same pair number are tied with a ribbon and must ring together (within SYNC seconds). */
+  pair?: number
+}
+
+/** A barrier (a ruler on a hinge) from (x1, z1) to (x2, z2): no push crosses it until its switch is struck. */
+export interface Gate {
+  x1: number
+  z1: number
+  x2: number
+  z2: number
+  /** The switch that lifts it: struck like a bell, the barrier rises GATE_DELAY seconds later. */
+  sx: number
+  sz: number
 }
 
 /** A book or box on the table: an axis-aligned rectangle (centre, half sizes) with a height for drawing. */
@@ -58,10 +73,27 @@ export function insideBlock(b: Block, p: Vec, pad: number): boolean {
   return Math.abs(lx) < b.hw + pad && Math.abs(lz) < b.hd + pad
 }
 
+/** Low objects a giant domino reaches over. */
+export const LOW = 0.9
+
+/** Whether segments ab and cd cross. */
+export function segmentsCross(a: Vec, b: Vec, c: Vec, d: Vec): boolean {
+  const o = (p: Vec, q: Vec, r: Vec) => (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x)
+  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0
+}
+
+/** Distance from p to the segment ab. */
+export function segmentDist(p: Vec, a: Vec, b: Vec): number {
+  const vx = b.x - a.x
+  const vz = b.z - a.z
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.z - a.z) * vz) / (vx * vx + vz * vz || 1)))
+  return Math.hypot(p.x - a.x - vx * t, p.z - a.z - vz * t)
+}
+
 /** Whether the straight line from a to b passes through an obstacle (a push cannot go through a book). */
-export function lineBlocked(level: Level, a: Vec, b: Vec): boolean {
+export function lineBlocked(level: Level, a: Vec, b: Vec, giant = false): boolean {
   for (const o of level.blocks) {
-    if (o.fragile) continue
+    if (o.fragile || (giant && o.h < LOW)) continue
     for (let k = 1; k < 6; k++) {
       const t = k / 6
       if (insideBlock(o, { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, 0.02)) return true
@@ -82,6 +114,7 @@ export interface Level {
   bricks: number
   /** Fixed pieces: dominoes already standing, part of the table (cannot be undone). */
   fixed?: Domino[]
+  gates?: Gate[]
   /** Three stars at or under this many, two stars at or under `par + 4`. */
   par: number
   /** Tutorial: a path the hand traces on the first level. */
@@ -123,6 +156,10 @@ export function blockedAt(level: Level, dominoes: readonly Domino[], p: Vec, ign
     if (insideBlock(b, p, b.fragile ? FRAGILE_CLEAR : 0.28)) return b.fragile ? 'glass' : 'block'
   }
   for (const b of level.bells) if (dist(p, b) < BELL_RADIUS + 0.18) return 'bell'
+  for (const g of level.gates ?? []) {
+    if (segmentDist(p, { x: g.x1, z: g.z1 }, { x: g.x2, z: g.z2 }) < 0.16) return 'block'
+    if (dist(p, { x: g.sx, z: g.sz }) < BELL_RADIUS + 0.18) return 'bell'
+  }
   for (let i = 0; i < dominoes.length; i++) {
     if (ignore.has(i)) continue
     if (dist(p, dominoes[i]) < MIN_GAP) return 'domino'

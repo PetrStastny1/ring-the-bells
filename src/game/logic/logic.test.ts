@@ -71,3 +71,34 @@ test('a row drawn roughly towards a bell still rings it (the last domino turns t
     assert.ok(topple(level, ds).allRung, `offset ${off}`)
   }
 })
+
+// A plain table and a straight row along +x for the element tests.
+const table = (extra: Partial<import('./board.ts').Level>) => ({ id: 0, hw: 8, hd: 8, start: { x: 0, z: 0, a: 0, stroke: -1 }, bells: [], blocks: [], bricks: 99, par: 99, ...extra })
+const row = (n: number, from = 0): Domino[] => Array.from({ length: n }, (_, i) => ({ x: from + i * 0.5, z: 0, a: 0, stroke: i === 0 ? -1 : 0 }))
+
+test('a barrier stops the row until its switch is struck', () => {
+  const bells = [{ x: 5.3, z: 0 }]
+  const gate = { x1: 2.75, z1: -0.6, x2: 2.75, z2: 0.6, sx: 50, sz: 50 }
+  assert.equal(topple(table({ bells }), row(11)).allRung, true)
+  assert.equal(topple(table({ bells, gates: [gate] }), row(11)).allRung, false)
+  // The first domino falls past a switch beside it, so the barrier is up long before the row gets there.
+  const lifted = topple(table({ bells, gates: [{ ...gate, sx: 0.6, sz: 0.7 }] }), row(11))
+  assert.equal(lifted.allRung, true)
+  assert.ok(lifted.gates[0] < 0.5)
+})
+
+test('tied bells must ring together', () => {
+  const bells = [{ x: 1.4, z: 0.75 }, { x: 4.3, z: 0 }]
+  assert.equal(topple(table({ bells }), row(9)).allRung, true)
+  const tied = topple(table({ bells: bells.map((b) => ({ ...b, pair: 1 })) }), row(9))
+  assert.equal(tied.allRung, false)
+  assert.equal(tied.fault, 'sync')
+})
+
+test('a giant domino reaches twice as far', () => {
+  const ds = [...row(4), ...row(4, 3.1)]
+  const bells = [{ x: 5.1, z: 0 }]
+  assert.equal(topple(table({ bells }), ds).allRung, false)
+  ds[3] = { ...ds[3], size: 2, stroke: -2 }
+  assert.equal(topple(table({ bells }), ds).allRung, true)
+})
