@@ -111,6 +111,7 @@ export class App {
         this.updateHud()
       },
       debugView: (r: number, y: number, p: number, b: number) => this.scene.debugView(r, y, p, b),
+      zoom: (f: number) => this.scene.zoomBy(f),
     }
   }
 
