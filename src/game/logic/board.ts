@@ -17,6 +17,9 @@ export interface Domino {
   size?: number
 }
 
+/** The stroke of a second (third) starting domino: it falls with the first when the player pushes. */
+export const EXTRA_START = -3
+
 /** A toy the chain must set off: a bell rings, a lamp lights, a windmill turns. */
 export interface Bell {
   x: number
@@ -28,7 +31,70 @@ export interface Bell {
   hits?: number
   /** Bells with the same pair number are tied with a ribbon and must ring together (within SYNC seconds). */
   pair?: number
+  /** A coloured bell rings only for the chain of the start with this colour (0 the first start, 1 the next). */
+  colour?: number
 }
+
+/**
+ * A marble run: a raised wooden track. A domino falling onto its lever at `in` sends the marble rolling; at
+ * `out` it knocks over whatever stands in front, as a domino facing `out.a` would.
+ */
+export interface Run {
+  in: Vec
+  out: Domino
+}
+
+/**
+ * A raised deck (a wooden crate) or a ramp up to one: a turned rectangle. A deck is `h` high all over; a ramp
+ * rises from the table at its local -x end to `h` at its +x end.
+ */
+export interface Deck {
+  x: number
+  z: number
+  hw: number
+  hd: number
+  angle: number
+  h: number
+  ramp?: boolean
+}
+
+/** How high a falling domino may push up (one ramp step) and down (off a deck). */
+export const STEP_UP = 0.3
+export const STEP_DOWN = 1.0
+
+function local(d: Deck, p: Vec): { lx: number; lz: number } {
+  const c = Math.cos(-d.angle)
+  const s = Math.sin(-d.angle)
+  const dx = p.x - d.x
+  const dz = p.z - d.z
+  return { lx: dx * c - dz * s, lz: dx * s + dz * c }
+}
+
+/** The height of the table surface at p: 0, or the top of a deck or ramp. */
+export function heightAt(level: Level, p: Vec): number {
+  let h = 0
+  for (const d of level.decks ?? []) {
+    const { lx, lz } = local(d, p)
+    if (Math.abs(lx) > d.hw || Math.abs(lz) > d.hd) continue
+    h = Math.max(h, d.ramp ? (d.h * (lx + d.hw)) / (2 * d.hw) : d.h)
+  }
+  return h
+}
+
+/** Whether p is near a deck's side (where a domino would stand half off it). Ramps run onto their deck. */
+function onDeckEdge(level: Level, p: Vec): boolean {
+  for (const d of level.decks ?? []) {
+    if (d.ramp) continue
+    const { lx, lz } = local(d, p)
+    const inside = Math.abs(lx) <= d.hw + 0.16 && Math.abs(lz) <= d.hd + 0.16
+    const core = Math.abs(lx) <= d.hw - 0.16 && Math.abs(lz) <= d.hd - 0.16
+    if (inside && !core && heightAt({ ...level, decks: (level.decks ?? []).filter((x) => x !== d) }, p) < d.h - 0.2) return true
+  }
+  return false
+}
+
+/** Seconds the marble needs per unit of track. */
+export const MARBLE_PACE = 0.5
 
 /** A barrier (a ruler on a hinge) from (x1, z1) to (x2, z2): no push crosses it until its switch is struck. */
 export interface Gate {
@@ -115,6 +181,8 @@ export interface Level {
   /** Fixed pieces: dominoes already standing, part of the table (cannot be undone). */
   fixed?: Domino[]
   gates?: Gate[]
+  runs?: Run[]
+  decks?: Deck[]
   /** Three stars at or under this many, two stars at or under `par + 4`. */
   par: number
   /** Tutorial: a path the hand traces on the first level. */
@@ -159,6 +227,12 @@ export function blockedAt(level: Level, dominoes: readonly Domino[], p: Vec, ign
   for (const g of level.gates ?? []) {
     if (segmentDist(p, { x: g.x1, z: g.z1 }, { x: g.x2, z: g.z2 }) < 0.16) return 'block'
     if (dist(p, { x: g.sx, z: g.sz }) < BELL_RADIUS + 0.18) return 'bell'
+  }
+  if (onDeckEdge(level, p)) return 'block'
+  for (const r of level.runs ?? []) {
+    // The lever and the two legs stand on the table; the row may run under the track.
+    if (dist(p, r.in) < BELL_RADIUS + 0.18) return 'bell'
+    if (dist(p, r.out) < 0.34) return 'block'
   }
   for (let i = 0; i < dominoes.length; i++) {
     if (ignore.has(i)) continue

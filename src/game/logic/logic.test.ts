@@ -102,3 +102,31 @@ test('a giant domino reaches twice as far', () => {
   ds[3] = { ...ds[3], size: 2, stroke: -2 }
   assert.equal(topple(table({ bells }), ds).allRung, true)
 })
+
+test('a marble run carries the chain across a gap', () => {
+  const ds = [...row(3), ...row(4, 3.5)]
+  const bells = [{ x: 5.3, z: 0 }]
+  assert.equal(topple(table({ bells }), ds).allRung, false)
+  const runs = [{ in: { x: 1.75, z: 0 }, out: { x: 3, z: 0, a: 0, stroke: -9 } }]
+  const r = topple(table({ bells, runs }), ds)
+  assert.equal(r.allRung, true)
+  assert.ok(r.runs[0] < r.rings[0].at)
+})
+
+test('a coloured bell rings only for its own chain', () => {
+  const ds = [...row(5), { x: 0, z: 3, a: 0, stroke: -3 }, ...row(4, 0.5).map((d) => ({ ...d, z: 3, stroke: 1 }))]
+  const blue = { x: 2.8, z: 0, colour: 0 }
+  const orange = { x: 2.8, z: 3, colour: 1 }
+  assert.equal(topple(table({ bells: [blue, orange] }), ds).allRung, true)
+  const swapped = topple(table({ bells: [{ ...blue, colour: 1 }, orange] }), ds)
+  assert.equal(swapped.allRung, false)
+  assert.equal(swapped.fault, 'colour')
+})
+
+test('a row climbs a ramp onto a deck but cannot step straight up', () => {
+  const bells = [{ x: 4.3, z: 0 }]
+  const deck = { x: 3.6, z: 0, hw: 1, hd: 1, angle: 0, h: 0.6 }
+  const ramp = { x: 1.6, z: 0, hw: 1, hd: 0.5, angle: 0, h: 0.6, ramp: true }
+  assert.equal(topple(table({ bells, decks: [deck] }), row(9)).allRung, false)
+  assert.equal(topple(table({ bells, decks: [deck, ramp] }), row(9)).allRung, true)
+})

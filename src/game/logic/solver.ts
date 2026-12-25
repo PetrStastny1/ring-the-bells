@@ -1,7 +1,7 @@
 // A level solver: finds a domino network that rings every bell, using the same placement rules as a finger
 // (spacing, turn limits, branches, collisions). Used offline to prove generated levels and set their budgets.
 // Pure and deterministic.
-import { angleDiff, BELL_RADIUS, blockedAt, BRANCH_TURN, dist, H, lineBlocked, REACH, SPACING, STEP_TURN, type Domino, type Level, type Vec } from './board.ts'
+import { angleDiff, EXTRA_START, BELL_RADIUS, blockedAt, BRANCH_TURN, dist, H, lineBlocked, REACH, SPACING, STEP_TURN, type Domino, type Level, type Vec } from './board.ts'
 import { topple } from './topple.ts'
 
 const STEP_TURNS = [-1, -0.5, 0, 0.5, 1].map((k) => k * STEP_TURN)
@@ -98,7 +98,7 @@ export interface Solution {
 
 /** Rings every bell (a gong twice), nearest first, each row growing from the best domino of the network so far. */
 export function solve(level: Level, limit = 400): Solution | null {
-  const net: Domino[] = [{ ...level.start, stroke: -1 }, ...(level.fixed ?? []).map((d) => ({ ...d, stroke: -2 }))]
+  const net: Domino[] = [{ ...level.start, stroke: -1 }, ...(level.fixed ?? []).map((d) => ({ ...d, stroke: d.stroke === EXTRA_START ? EXTRA_START : -2 }))]
   const fixed = net.length - 1
   // One entry per strike needed: a gong appears twice.
   const left: number[] = []

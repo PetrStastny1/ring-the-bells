@@ -41,10 +41,13 @@ function elementsOf(list: string[], world: number): Partial<Recipe> {
   const has = (...names: string[]) => names.some((n) => list.includes(n))
   return {
     rotated: world >= 1,
-    fixed: has('fixedPieces', 'cornerPiece', 'plateau', 'ramp'),
+    fixed: has('fixedPieces', 'cornerPiece'),
     fragile: has('fragile', 'gap') ? 1 + (world > 6 ? 1 : 0) : 0,
-    ordered: has('orderedBells', 'colours'),
-    gong: has('doubleBell', 'marbleRun'),
+    ordered: has('orderedBells'),
+    gong: has('doubleBell'),
+    twoStarts: has('colours'),
+    run: has('marbleRun'),
+    deck: has('plateau', 'ramp'),
     sync: has('syncPair'),
     gate: has('switchGate'),
     giant: has('giantDomino'),
@@ -100,7 +103,7 @@ for (const [wi, w] of plan.worlds.entries()) {
       recipe.fragile = 1
       g = generate(recipe)
     }
-    for (const k of ['fixed', 'ordered', 'gong', 'sync', 'gate', 'giant'] as const) {
+    for (const k of ['fixed', 'ordered', 'gong', 'sync', 'gate', 'giant', 'run', 'twoStarts', 'deck'] as const) {
       if (!g && recipe[k]) {
         console.log(`level ${id}: without ${k}`)
         recipe[k] = false
@@ -118,7 +121,9 @@ for (const [wi, w] of plan.worlds.entries()) {
     if (!g) throw new Error(`level ${id} could not be generated`)
     const nFixed = g.level.fixed?.length ?? 0
     const round = (d: { x: number; z: number; a: number }) => ({ x: +d.x.toFixed(4), z: +d.z.toFixed(4), a: +d.a.toFixed(5) })
-    if (g.level.fixed) g.level.fixed = g.level.fixed.map((d) => ({ ...round(d), stroke: -2, ...(d.size ? { size: d.size } : {}) }))
+    if (g.level.fixed) g.level.fixed = g.level.fixed.map((d) => ({ ...round(d), stroke: d.stroke, ...(d.size ? { size: d.size } : {}) }))
+    if (g.level.decks) g.level.decks = g.level.decks.map((d) => ({ ...d, x: +d.x.toFixed(4), z: +d.z.toFixed(4), hw: +d.hw.toFixed(4), hd: +d.hd.toFixed(4), angle: +d.angle.toFixed(5) }))
+    if (g.level.runs) g.level.runs = g.level.runs.map((r) => ({ in: { x: +r.in.x.toFixed(4), z: +r.in.z.toFixed(4) }, out: { ...round(r.out), stroke: -9 } }))
     if (g.level.gates) g.level.gates = g.level.gates.map((q) => ({ x1: +q.x1.toFixed(4), z1: +q.z1.toFixed(4), x2: +q.x2.toFixed(4), z2: +q.z2.toFixed(4), sx: q.sx, sz: q.sz }))
     const sol = g.solution.dominoes.slice(1 + nFixed).map(round)
     out.levels.push({ ...g.level, id, world: wn, solution: sol })

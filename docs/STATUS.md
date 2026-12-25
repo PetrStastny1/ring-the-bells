@@ -22,3 +22,4 @@
 - Antialiasing fixed (the composer had no MSAA), camera framing centred.
 - Rewards: coins only in full on the first win (new stars +10, replays +5); chest every 5 levels, world chest every 20 with skins at 20, 60, 100, 140, 200; shop with 7 domino and 5 bell skins; daily table from the 20 levels before the frontier with a streak; double coins by rewarded ad; midgame ad every third win (portal builds only).
 - Platform adapters copied from Chop Stack.
+- All designer elements in except the later list: marble run (world 7), raised deck with ramp (world 9), two coloured starts with coloured bells (world 10), plus switch and barrier, tied bells and the giant domino. Each is post-hoc on the solver's row and proved by topple; logic tests cover each rule.

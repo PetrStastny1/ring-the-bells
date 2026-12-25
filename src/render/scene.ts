@@ -21,6 +21,7 @@ import {
   PCFShadowMap,
   PerspectiveCamera,
   Plane,
+  BoxGeometry,
   PlaneGeometry,
   Quaternion,
   QuadraticBezierCurve3,
@@ -51,8 +52,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import type { BellSkin, DominoSkin } from '../game/logic/rewards.ts'
-import { FRAGILE_CLEAR, H, type Bell, type Block, type Domino, type Gate, type Level, type Vec } from '../game/logic/board.ts'
-import { GATE_DELAY, tiltsAt, type Topple } from '../game/logic/topple.ts'
+import { EXTRA_START, FRAGILE_CLEAR, H, heightAt, MARBLE_PACE, type Bell, type Deck, type Run, type Block, type Domino, type Gate, type Level, type Vec } from '../game/logic/board.ts'
+import { GATE_DELAY, tiltsAt, topple, type Topple } from '../game/logic/topple.ts'
 import roomHdr from '../assets/room.hdr?url'
 import roomJpg from '../assets/room.jpg?url'
 // Every world's room photo and table surface, by file name (rooms/w3.jpg, tables/walnut_diff.jpg ...).
@@ -285,6 +286,10 @@ export class TableScene {
   private readonly pieces: Piece[] = []
   private readonly toys: Toy[] = []
   private readonly badges: Mesh[] = []
+  /** Marble runs: the marble and its path. */
+  private readonly runParts: { marble: Mesh; curve: QuadraticBezierCurve3; lever: Group; time: number }[] = []
+  /** Chain colours (blue first start, orange second) for levels with two starts. */
+  private readonly chainMats = ['#2f7dcc', '#ec7a26', '#57ad4a'].map((c) => new MeshPhysicalMaterial({ color: c, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.2 }))
   /** Barriers: the arm that lifts and the switch lever that flips. */
   private readonly gateParts: { lift: Group; lever: Group }[] = []
   private readonly sparks: Spark[] = []
@@ -448,6 +453,7 @@ export class TableScene {
     this.toys.length = 0
     this.badges.length = 0
     this.gateParts.length = 0
+    this.runParts.length = 0
     this.hintDots = null
     const { hw, hd } = level
     const tw = hw + RIM_X
@@ -460,6 +466,8 @@ export class TableScene {
     for (const b of level.blocks) this.board.add(this.decor(b))
     level.bells.forEach((b) => this.bell(b))
     for (const g of level.gates ?? []) this.gate(g)
+    for (const r of level.runs ?? []) this.run(r)
+    for (const d of level.decks ?? []) this.deck(d)
     this.ribbons(level)
     this.startRing = new Mesh(new RingGeometry(0.34, 0.42, 48), new MeshBasicMaterial({ color: '#fff1cf', transparent: true, opacity: 0.5, blending: AdditiveBlending, depthWrite: false }))
     this.startRing.rotation.x = -Math.PI / 2
@@ -660,6 +668,83 @@ export class TableScene {
   }
 
   /** A chrome desk bell on a black stand, with a soft halo while it waits. */
+  /** A raised wooden track: a lever where the row lands, the marble rolling down to the chute at the far end. */
+  private run(r: Run): void {
+    const wood = new MeshPhysicalMaterial({ color: '#b9854f', roughness: 0.45, clearcoat: 0.5 })
+    const dark = new MeshPhysicalMaterial({ color: '#5a3a22', roughness: 0.4, clearcoat: 0.6 })
+    const a = new Vector3(r.in.x, 0.95, r.in.z)
+    const b = new Vector3(r.out.x - Math.cos(r.out.a) * 0.15, 0.32, r.out.z - Math.sin(r.out.a) * 0.15)
+    const mid = a.clone().lerp(b, 0.5).add(new Vector3(0, 0.25, 0))
+    const curve = new QuadraticBezierCurve3(a, mid, b)
+    // A wide wooden bed with a dark rail on each side, so the track reads from the building view.
+    const track = new Mesh(new TubeGeometry(curve, 64, 0.11, 12), wood)
+    track.scale.y = 0.6
+    track.castShadow = true
+    const side = new Vector3(-Math.sin(Math.atan2(b.z - a.z, b.x - a.x)), 0, Math.cos(Math.atan2(b.z - a.z, b.x - a.x)))
+    const rails = [-1, 1].map((k) => {
+      const off = side.clone().multiplyScalar(0.11 * k).add(new Vector3(0, 0.07, 0))
+      const c = new QuadraticBezierCurve3(a.clone().add(off), mid.clone().add(off), b.clone().add(off))
+      const m = new Mesh(new TubeGeometry(c, 64, 0.025, 8), dark)
+      m.castShadow = true
+      return m
+    })
+    const legs: Mesh[] = [...rails]
+    for (const t of [0.15, 0.5, 0.85]) {
+      const p = curve.getPoint(t)
+      const leg = new Mesh(new CylinderGeometry(0.04, 0.05, p.y, 10), dark)
+      leg.position.set(p.x, p.y / 2, p.z)
+      leg.castShadow = true
+      legs.push(leg)
+    }
+    const lever = new Group()
+    lever.position.set(r.in.x, 0, r.in.z)
+    const pad = new Mesh(new CylinderGeometry(0.36, 0.4, 0.08, 32), dark)
+    pad.position.y = 0.04
+    const arm = new Group()
+    arm.position.y = 0.1
+    const stick = new Mesh(new BoxGeometry(0.08, 0.8, 0.08), wood)
+    stick.position.y = 0.4
+    arm.add(stick)
+    arm.rotation.z = 0.35
+    lever.add(this.blob(0, 0, 0.95, 0.95, 0.5), pad, arm)
+    const marble = new Mesh(new SphereGeometry(0.1, 24, 16), new MeshPhysicalMaterial({ color: '#4fa3e0', transmission: 0.6, thickness: 0.2, roughness: 0.05, clearcoat: 1 }))
+    marble.castShadow = true
+    marble.position.copy(a).add(new Vector3(0, 0.12, 0))
+    this.board.add(track, ...legs, lever, marble)
+    this.runParts.push({ marble, curve, lever: arm, time: Math.hypot(r.in.x - r.out.x, r.in.z - r.out.z) * MARBLE_PACE })
+  }
+
+  /** A wooden crate the row climbs onto, or the plank ramp up to it. */
+  private deck(d: Deck): void {
+    const g = new Group()
+    g.position.set(d.x, 0, d.z)
+    g.rotation.y = -d.angle
+    const wood = new MeshPhysicalMaterial({ color: d.ramp ? '#c79a62' : '#a8743f', roughness: 0.55, clearcoat: 0.3 })
+    if (d.ramp) {
+      const len = Math.hypot(d.hw * 2, d.h)
+      const plank = new Mesh(new RoundedBoxGeometry(len, 0.05, d.hd * 2, 2, 0.015), wood)
+      plank.position.y = d.h / 2 - 0.02
+      plank.rotation.z = Math.atan2(d.h, d.hw * 2)
+      plank.castShadow = true
+      plank.receiveShadow = true
+      g.add(plank)
+    } else {
+      const box = new Mesh(new RoundedBoxGeometry(d.hw * 2, d.h, d.hd * 2, 2, 0.03), wood)
+      box.position.y = d.h / 2 - 0.004
+      box.castShadow = true
+      box.receiveShadow = true
+      // Plank lines on the sides.
+      const slat = new MeshPhysicalMaterial({ color: '#7a5028', roughness: 0.6 })
+      for (const y of [0.33, 0.66]) {
+        const band = new Mesh(new BoxGeometry(d.hw * 2 + 0.012, 0.025, d.hd * 2 + 0.012), slat)
+        band.position.y = d.h * y
+        g.add(band)
+      }
+      g.add(box)
+    }
+    this.board.add(g)
+  }
+
   /** A red and white barrier arm on a post, and the red switch that lifts it. */
   private gate(g: Gate): void {
     const len = Math.hypot(g.x2 - g.x1, g.z2 - g.z1)
@@ -718,7 +803,7 @@ export class TableScene {
 
   private bell(b: Bell): void {
     const group = new Group()
-    group.position.set(b.x, 0, b.z)
+    group.position.set(b.x, this.level ? heightAt(this.level, b) : 0, b.z)
     // Bigger than a real desk bell, so it reads from the building view.
     group.scale.setScalar(1.35)
     const glow = new Mesh(new RingGeometry(0.5, 0.56, 64), new MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.4, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }))
@@ -743,9 +828,10 @@ export class TableScene {
       group.scale.setScalar(1.6)
       dome.scale.set(1, 0.85, 1)
     }
-    if (b.order !== undefined || (b.hits ?? 1) > 1 || b.pair !== undefined) {
-      const text = b.order !== undefined ? String(b.order) : b.pair !== undefined ? '=' : '×2'
-      const colour = b.order !== undefined ? '#2f6fd1' : b.pair !== undefined ? '#c48a12' : '#c0392b'
+    if (b.colour !== undefined) (stand.material as MeshPhysicalMaterial).color.set(['#2f7dcc', '#ec7a26', '#57ad4a'][b.colour])
+    if (b.order !== undefined || (b.hits ?? 1) > 1 || b.pair !== undefined || b.colour !== undefined) {
+      const text = b.order !== undefined ? String(b.order) : b.pair !== undefined ? '=' : b.colour !== undefined ? ['●', '▲', '■'][b.colour] : '×2'
+      const colour = b.order !== undefined ? '#2f6fd1' : b.pair !== undefined ? '#c48a12' : b.colour !== undefined ? ['#2f7dcc', '#ec7a26', '#57ad4a'][b.colour] : '#c0392b'
       const badge = new Mesh(new PlaneGeometry(0.5, 0.5), new MeshBasicMaterial({ map: badgeTexture(text, colour), transparent: true, depthWrite: false }))
       badge.position.y = 1.05
       badge.renderOrder = 5
@@ -872,6 +958,11 @@ export class TableScene {
     this.ray.setFromCamera(v, this.camera)
     const hit = new Vector3()
     if (!this.ray.ray.intersectPlane(this.plane, hit)) return null
+    // On a deck the finger points at its top, not the table under it.
+    for (let k = 0; k < 2 && this.level?.decks; k++) {
+      const h = heightAt(this.level, { x: hit.x, z: hit.z })
+      if (!this.ray.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -h), hit)) break
+    }
     return { x: hit.x, z: hit.z }
   }
 
@@ -896,6 +987,12 @@ export class TableScene {
     })
   }
 
+  /** The chain colour of each domino on a level with two starts (null when no chain reaches it). */
+  private chainColours(dominoes: readonly Domino[]): (number | null)[] | null {
+    if (!this.level || !dominoes.some((d) => d.stroke === EXTRA_START)) return null
+    return topple(this.level, dominoes).falls.map((f) => (Number.isFinite(f.start) ? f.colour : null))
+  }
+
   sync(dominoes: readonly Domino[]): void {
     while (this.pieces.length > dominoes.length) {
       const p = this.pieces.pop()!
@@ -915,6 +1012,14 @@ export class TableScene {
       this.board.add(pivot, blob)
       this.pieces.push({ pivot, body, blob, born: this.time })
     }
+    const colours = this.chainColours(dominoes)
+    if (colours) {
+      this.pieces.forEach((p, i) => {
+        const c = colours[i]
+        if (dominoes[i]?.stroke === -2) return
+        p.body.material = c === null ? this.skinMats[0] : this.chainMats[c]
+      })
+    }
     dominoes.forEach((d, i) => this.place(this.pieces[i], d, d.a, 0))
   }
 
@@ -922,11 +1027,12 @@ export class TableScene {
     const fx = Math.cos(a)
     const fz = Math.sin(a)
     const size = d.size ?? 1
-    p.pivot.position.set(d.x + (fx * THICK * size) / 2, 0, d.z + (fz * THICK * size) / 2)
+    const y = this.level ? heightAt(this.level, d) : 0
+    p.pivot.position.set(d.x + (fx * THICK * size) / 2, y, d.z + (fz * THICK * size) / 2)
     p.pivot.rotation.set(tilt, Math.atan2(fx, fz), 0, 'YXZ')
     // The contact shadow follows the domino as it lies down.
     const s = Math.sin(tilt)
-    p.blob.position.set(d.x + fx * ((H * size) / 2) * s, 0.004, d.z + fz * ((H * size) / 2) * s)
+    p.blob.position.set(d.x + fx * ((H * size) / 2) * s, y + 0.004, d.z + fz * ((H * size) / 2) * s)
     p.blob.rotation.set(-Math.PI / 2, 0, -Math.atan2(fz, fx) + Math.PI / 2)
     p.blob.scale.set(0.66 * size, (0.3 + H * s * 0.95) * size, 1)
     ;(p.blob.material as MeshBasicMaterial).opacity = 0.6 - 0.25 * s
@@ -1069,6 +1175,12 @@ export class TableScene {
       const lift = Math.max(0, Math.min(1, (this.fallTime - open) / 0.3))
       g.lift.rotation.z = (lift * lift * (3 - 2 * lift) * Math.PI * 0.45)
       g.lever.rotation.z = this.fallTime >= open - GATE_DELAY ? -0.5 : 0.5
+    })
+    this.runParts.forEach((r, k) => {
+      const start = this.fall ? this.fall.result.runs[k] : Infinity
+      const u = Math.max(0, Math.min(1, (this.fallTime - start) / r.time))
+      r.marble.position.copy(r.curve.getPoint(u)).add(new Vector3(0, 0.12, 0))
+      r.lever.rotation.z = this.fallTime >= start ? -0.35 : 0.35
     })
     for (const b of this.badges) b.quaternion.copy(this.camera.quaternion).premultiply(b.parent!.getWorldQuaternion(new Quaternion()).invert())
     if (this.startRing) {

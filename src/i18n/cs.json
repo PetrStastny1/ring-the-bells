@@ -55,5 +55,6 @@
   "skin_copper": "Měď",
   "skin_rose": "Růžové zlato",
   "skin_black": "Černý chrom",
-  "syncApart": "Svázané zvonky musí zazvonit zároveň"
+  "syncApart": "Svázané zvonky musí zazvonit zároveň",
+  "wrongColour": "Zvonek trefila kostka špatné barvy"
 }

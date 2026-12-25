@@ -55,5 +55,6 @@
   "skin_copper": "Copper",
   "skin_rose": "Rose gold",
   "skin_black": "Black chrome",
-  "syncApart": "The tied bells must ring together"
+  "syncApart": "The tied bells must ring together",
+  "wrongColour": "A bell was rung by the wrong colour"
 }

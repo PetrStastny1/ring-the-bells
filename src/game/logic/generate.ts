@@ -1,6 +1,6 @@
 // The campaign recipe: lays out a table from a few numbers and a seed, then proves it with the solver.
 // Pure and deterministic (the seed is the only source of variety).
-import { angleDiff, dist, insideBlock, PUSH_CONE, REACH, segmentDist, type Bell, type Block, type Level, type Vec } from './board.ts'
+import { angleDiff, BELL_RADIUS, blockedAt, dist, EXTRA_START, heightAt, insideBlock, PUSH_CONE, REACH, segmentDist, type Bell, type Block, type Level, type Vec } from './board.ts'
 import { GATE_DELAY, SYNC, topple } from './topple.ts'
 import { solve, type Solution } from './solver.ts'
 
@@ -30,6 +30,12 @@ export interface Recipe {
   gate?: boolean
   /** A fixed giant domino in the row that reaches twice as far. */
   giant?: boolean
+  /** A second, coloured start; coloured bells ring only for their own chain. */
+  twoStarts?: boolean
+  /** A marble run carries the chain across a stretch of the table. */
+  run?: boolean
+  /** A raised deck with a ramp up to it: the last stretch of a row and its bell stand on top. */
+  deck?: boolean
 }
 
 export interface Generated {
@@ -122,6 +128,9 @@ export function generate(r: Recipe, firstSeed = 1): Generated | null {
     if (r.sync && !pairBells(level, solution)) continue
     if (r.gate && !addGate(level, solution, seed)) continue
     if (r.giant && !addGiant(level, solution, seed)) continue
+    if (r.run && !addRun(level, solution, seed)) continue
+    if (r.deck && !addDeck(level, solution, seed)) continue
+    if (r.twoStarts && !addColours(level, solution)) continue
     level.bricks = Math.ceil(solution.used * (1 + r.slack))
     level.par = solution.used + Math.ceil(solution.used * 0.06)
     return { level, solution, seed }
@@ -251,6 +260,134 @@ function addGiant(level: Level, solution: Solution, seed: number): boolean {
     solution.used = dominoes.length - 1 - fixed.length
     return true
   }
+  }
+  return false
+}
+
+/**
+ * Makes the first domino of a later row a second start (orange). Bells take the colour of the chain that rings
+ * them, so the player has to keep the two chains apart.
+ */
+function addColours(level: Level, solution: Solution): boolean {
+  if (level.bells.length < 2 || level.bells.some((b) => b.order !== undefined || b.pair !== undefined)) return false
+  const ds = solution.dominoes
+  const strokes = [...new Set(ds.map((d) => d.stroke).filter((k) => k >= 1))]
+  const longest = strokes.sort((p, q) => ds.filter((d) => d.stroke === q).length - ds.filter((d) => d.stroke === p).length)
+  for (const st of longest) {
+    const f = ds.findIndex((d) => d.stroke === st)
+    const extra = { ...ds[f], stroke: EXTRA_START }
+    const fixed = [...(level.fixed ?? []), extra]
+    const base = 1 + (level.fixed?.length ?? 0)
+    const dominoes = [ds[0], ...fixed, ...ds.slice(base).filter((_, k) => k + base !== f)]
+    const trial: Level = { ...level, fixed, bells: level.bells.map((b) => ({ ...b })) }
+    const t = topple(trial, dominoes)
+    if (!t.allRung) continue
+    for (const r of t.rings) trial.bells[r.bell].colour = r.colour
+    if (!trial.bells.some((b) => b.colour === 1) || !trial.bells.some((b) => b.colour === 0)) continue
+    // A bell both chains sweep stays brass (either colour may ring it).
+    for (const b of trial.bells) {
+      const keep = b.colour
+      b.colour = undefined
+      const single = { ...trial, bells: trial.bells.map((x) => (x === b ? { ...x, colour: keep } : x)) }
+      b.colour = topple(single, dominoes).fault === 'colour' ? undefined : keep
+    }
+    if (!topple(trial, dominoes).allRung) continue
+    level.fixed = fixed
+    level.bells = trial.bells
+    solution.dominoes = dominoes
+    solution.used = dominoes.length - 1 - fixed.length
+    return true
+  }
+  return false
+}
+
+/**
+ * Replaces a stretch of a row with a marble run: the domino before it lands on the run's lever, the marble rolls
+ * along the track and knocks over the domino after it. The dominoes in between are saved.
+ */
+function addRun(level: Level, solution: Solution, seed: number): boolean {
+  const ds = solution.dominoes
+  const strokes = [...new Set(ds.map((d) => d.stroke).filter((k) => k >= 0))]
+  for (const st of strokes) {
+    const row = ds.map((d, i) => ({ d, i })).filter((e) => e.d.stroke === st)
+    if (row.length < 8) continue
+    for (let n = 0; n < row.length - 6; n++) {
+      const a = (seed + n) % (row.length - 6)
+      const A = row[a].d
+      for (let b = a + 5; b < row.length; b++) {
+        const span = dist(A, row[b].d)
+        if (span < 2.2) continue
+        if (span > 3.6) break
+        const lever = { x: A.x + Math.cos(A.a) * 0.75, z: A.z + Math.sin(A.a) * 0.75 }
+        const out = { ...row[b - 1].d, stroke: -9 }
+        if (dist(lever, out) < 1.6) continue
+        const drop = new Set(row.slice(a + 1, b).map((e) => e.i))
+        const dominoes = ds.filter((_, k) => !drop.has(k))
+        if (dominoes.some((d, k) => k > 0 && (dist(d, lever) < BELL_RADIUS + 0.18 || dist(d, out) < 0.34))) continue
+        if (level.bells.some((bl) => dist(bl, lever) < 1.3) || level.blocks.some((o) => insideBlock(o, lever, 0.6))) continue
+        const trial: Level = { ...level, runs: [{ in: lever, out }] }
+        if (!topple(trial, dominoes).allRung) continue
+        level.runs = trial.runs
+        solution.dominoes = dominoes
+        solution.used = dominoes.length - 1 - (level.fixed?.length ?? 0)
+        return true
+      }
+    }
+  }
+  return false
+}
+
+/**
+ * Lifts the end of a row and its bell onto a wooden deck, with a ramp under the four dominoes before it: the
+ * only way up is a row that climbs the ramp.
+ */
+function addDeck(level: Level, solution: Solution, seed: number): boolean {
+  const ds = solution.dominoes
+  const h = 0.6
+  const strokes = [...new Set(ds.map((d) => d.stroke).filter((k) => k >= 0))]
+  for (let n = 0; n < strokes.length; n++) {
+    const st = strokes[(seed + n) % strokes.length]
+    const row = ds.map((d, i) => ({ d, i })).filter((e) => e.d.stroke === st)
+    if (row.length < 8) continue
+    const last = row[row.length - 1].d
+    // The bell this row rings: the nearest one ahead of its last domino.
+    const bell = level.bells.filter((b) => dist(b, last) < 1.6).sort((p, q) => dist(p, last) - dist(q, last))[0]
+    if (!bell) continue
+    for (const onTop of [3, 4, 2]) {
+      const p = row.length - onTop - 4
+      if (p < 1) continue
+      const ramp = row.slice(p, p + 4)
+      const top = row.slice(p + 4)
+      // Frame: along the ramp.
+      const a = Math.atan2(ramp[3].d.z - ramp[0].d.z, ramp[3].d.x - ramp[0].d.x)
+      const u = (q: Vec) => (q.x - ramp[0].d.x) * Math.cos(a) + (q.z - ramp[0].d.z) * Math.sin(a)
+      const v = (q: Vec) => -(q.x - ramp[0].d.x) * Math.sin(a) + (q.z - ramp[0].d.z) * Math.cos(a)
+      const at = (uu: number, vv: number): Vec => ({ x: ramp[0].d.x + Math.cos(a) * uu - Math.sin(a) * vv, z: ramp[0].d.z + Math.sin(a) * uu + Math.cos(a) * vv })
+      const u0 = -0.25
+      const u1 = (u(ramp[3].d) + u(top[0].d)) / 2
+      const rv = ramp.map((e) => v(e.d))
+      const pts = [...top.map((e) => ({ uu: u(e.d), vv: v(e.d), pad: 0.45 })), { uu: u(bell), vv: v(bell), pad: 0.8 }]
+      const tu0 = u1
+      const tu1 = Math.max(...pts.map((q) => q.uu + q.pad))
+      const tv0 = Math.min(...pts.map((q) => q.vv - q.pad))
+      const tv1 = Math.max(...pts.map((q) => q.vv + q.pad))
+      if (Math.min(...pts.map((q) => q.uu)) < u1 + 0.1) continue
+      const rampDeck = { ...at((u0 + u1) / 2, (Math.min(...rv) + Math.max(...rv)) / 2), hw: (u1 - u0) / 2, hd: (Math.max(...rv) - Math.min(...rv)) / 2 + 0.45, angle: a, h, ramp: true }
+      const topDeck = { ...at((tu0 + tu1) / 2, (tv0 + tv1) / 2), hw: (tu1 - tu0) / 2, hd: (tv1 - tv0) / 2, angle: a, h }
+      const trial: Level = { ...level, decks: [rampDeck, topDeck] }
+      const mine = new Set([...ramp, ...top].map((e) => e.i))
+      // Nothing else may stand on the deck or the ramp, and no object or other toy sits under them.
+      if (ds.some((d, k) => !mine.has(k) && heightAt(trial, d) > 0)) continue
+      if (level.bells.some((b) => b !== bell && heightAt(trial, b) > 0)) continue
+      if ((level.gates ?? []).length || (level.runs ?? []).length) continue
+      const corners = (d: { x: number; z: number; hw: number; hd: number; angle: number }) => [-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ x: d.x + Math.cos(d.angle) * sx * d.hw - Math.sin(d.angle) * sz * d.hd, z: d.z + Math.sin(d.angle) * sx * d.hw + Math.cos(d.angle) * sz * d.hd })))
+      if ([rampDeck, topDeck].some((d) => corners(d).some((c) => Math.abs(c.x) > level.hw - 0.2 || Math.abs(c.z) > level.hd - 0.2))) continue
+      if (level.blocks.some((o) => heightAt(trial, o) > 0 || [rampDeck, topDeck].some((d) => corners(d).some((c) => insideBlock(o, c, 0.2))))) continue
+      if (ds.some((d, k) => d.stroke >= 0 && blockedAt(trial, ds, d, new Set([k])))) continue
+      if (!topple(trial, ds).allRung) continue
+      level.decks = trial.decks
+      return true
+    }
   }
   return false
 }
