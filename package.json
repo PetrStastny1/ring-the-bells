@@ -1,5 +1,5 @@
 {
-  "name": "topple-town",
+  "name": "ring-the-bells",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,7 +10,10 @@
     "typecheck": "tsc",
     "lint": "oxlint --deny-warnings src e2e tools",
     "test": "node --test \"src/**/*.test.ts\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:crazygames": "vite build --mode crazygames --outDir submission/build-crazygames --emptyOutDir",
+    "build:crazygames-full": "vite build --mode crazygames-full --outDir submission/build-crazygames-full --emptyOutDir",
+    "build:poki": "vite build --mode poki --outDir submission/build-poki --emptyOutDir"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

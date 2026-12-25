@@ -1,4 +1,4 @@
-# Topple Town
+# Ring the Bells
 
 Domino logic game prototype (TypeScript, Vite, three.js).
 

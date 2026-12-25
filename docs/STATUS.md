@@ -16,3 +16,9 @@
 - Portrait camera lower (pitch 0.56) so the room shows; fixed pieces now charcoal.
 - `tools/worlds.ts`: one still per world. All checks pass (lint, typecheck, test 8/8, build, e2e 2/2).
 - Waiting: Petr's approval of the world looks; name; later the bigger elements (switches, marble run, ramps).
+
+## 25. 12. 2026 (later)
+- Renamed to Ring the Bells (Petr's choice). Note: an older puzzle app "Ring the Bell" (ball and tiles, App Store/Play) exists; store pages should say "domino" in the subtitle.
+- Antialiasing fixed (the composer had no MSAA), camera framing centred.
+- Rewards: coins only in full on the first win (new stars +10, replays +5); chest every 5 levels, world chest every 20 with skins at 20, 60, 100, 140, 200; shop with 7 domino and 5 bell skins; daily table from the 20 levels before the frontier with a streak; double coins by rewarded ad; midgame ad every third win (portal builds only).
+- Platform adapters copied from Chop Stack.

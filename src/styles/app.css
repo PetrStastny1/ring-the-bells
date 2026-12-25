@@ -110,3 +110,56 @@ canvas { display: block; position: absolute; inset: 0; }
 }
 .result.hidden { display: none; }
 .btn.push:disabled { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+
+/* Title: levels and shop side by side, the daily table under them. */
+.title-row { display: flex; gap: 10px; }
+.btn.daily { min-width: 220px; justify-content: flex-start; gap: 12px; background: linear-gradient(180deg, #4a3f6e, #3a3352); }
+.btn.daily .daily-text { display: grid; text-align: left; line-height: 1.15; }
+.btn.daily small { font-size: 13px; font-weight: 800; color: var(--brass); display: inline-flex; align-items: center; gap: 4px; }
+.btn.daily.done { background: #2f4a46; }
+.btn.daily.done small { color: var(--ivory-dim); }
+
+/* Shop */
+.shop-purse { margin: -4px 0 10px; }
+.shop-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.shop-tabs .world-tab { display: inline-flex; gap: 8px; padding: 10px 14px; }
+.shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.shop-tile { font: inherit; color: var(--ivory); background: #3a3352; border: 2px solid transparent; border-radius: var(--r-m); padding: 10px 6px 8px; display: grid; justify-items: center; gap: 6px; cursor: pointer; box-shadow: 0 3px 0 #221d33; }
+.shop-tile b { font-size: 13px; font-weight: 800; text-align: center; line-height: 1.1; }
+.shop-tile em { font-style: normal; font-size: 13px; font-weight: 900; display: inline-flex; align-items: center; gap: 4px; color: var(--ivory-dim); }
+.shop-tile.for-sale em { color: var(--brass); }
+.shop-tile.short em { color: var(--coral); }
+.shop-tile.worn { border-color: var(--brass); background: #4a4168; }
+.shop-tile.worn em { color: var(--teal); }
+.shake { animation: shake 0.35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+
+/* Skin swatches: three little dominoes or a bell dome. */
+.swatch { display: inline-flex; align-items: flex-end; gap: 3px; height: 40px; }
+.swatch.domino i { width: 13px; height: 34px; border-radius: 3px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 2px 3px rgba(0, 0, 0, 0.35); }
+.swatch.domino i:nth-child(2) { height: 38px; }
+.swatch.bell i { width: 40px; height: 24px; border-radius: 20px 20px 4px 4px; box-shadow: inset -6px -4px 8px rgba(0, 0, 0, 0.3), inset 5px 4px 6px rgba(255, 255, 255, 0.45), 0 3px 0 #1a1626; position: relative; }
+.swatch.bell i::before { content: ''; position: absolute; left: 50%; top: -6px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: inherit; }
+.sk-painted i:nth-child(1) { background: #d8402c; } .sk-painted i:nth-child(2) { background: #f1bf2e; } .sk-painted i:nth-child(3) { background: #2f7dcc; }
+.sk-candy i:nth-child(1) { background: #ff9fbd; } .sk-candy i:nth-child(2) { background: #9fd3ff; } .sk-candy i:nth-child(3) { background: #aee8a4; }
+.sk-ebony i { background: linear-gradient(160deg, #3b2e28, #151312); }
+.sk-marble i { background: linear-gradient(135deg, #fff 0%, #ebe7e1 40%, #c9c6c9 42%, #f6f3ee 45%, #fff 100%); }
+.sk-glass i { background: linear-gradient(160deg, rgba(190, 230, 255, 0.85), rgba(150, 200, 240, 0.35)); border: 1px solid rgba(255, 255, 255, 0.6); }
+.sk-gold i { background: linear-gradient(160deg, #fbe3a1, #d6a346 55%, #9c6f22); }
+.sk-neon i:nth-child(1) { background: #ff3df2; box-shadow: 0 0 10px #ff3df2; } .sk-neon i:nth-child(2) { background: #3dfcff; box-shadow: 0 0 10px #3dfcff; } .sk-neon i:nth-child(3) { background: #a6ff3d; box-shadow: 0 0 10px #a6ff3d; }
+.sk-brass i { background: radial-gradient(circle at 35% 30%, #fff1c4, #e8c47a 45%, #9c7420); }
+.sk-silver i { background: radial-gradient(circle at 35% 30%, #fff, #d6dae0 45%, #7d8490); }
+.sk-copper i { background: radial-gradient(circle at 35% 30%, #ffd9c2, #de8a5c 45%, #8e4a27); }
+.sk-rose i { background: radial-gradient(circle at 35% 30%, #fff0ea, #f2b5a4 45%, #a76a5a); }
+.sk-black i { background: radial-gradient(circle at 35% 30%, #8a8a94, #2c2c31 50%, #111); }
+
+/* A chest on the win card */
+.chest-card { display: flex; align-items: center; gap: 14px; margin: 12px auto 4px; padding: 12px 16px; border-radius: var(--r-m); background: linear-gradient(180deg, #5a4220, #3e2c14); border: 2px solid var(--brass-deep); max-width: 300px; animation: rise 0.45s var(--pop) 0.3s both; }
+.chest-card.world { border-color: var(--brass); box-shadow: 0 0 24px rgba(242, 184, 75, 0.45); }
+.chest-lid { color: var(--brass); animation: wobble 0.9s var(--ease) 0.5s 2; }
+.chest-inside { display: grid; gap: 4px; text-align: left; }
+.chest-inside b { font-size: 18px; font-weight: 900; color: var(--brass); }
+.chest-coins, .chest-skin { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+.chest-skin .swatch { height: 26px; transform: scale(0.7); transform-origin: left center; margin-right: -10px; }
+@keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg) scale(1.1); } 50% { transform: rotate(10deg) scale(1.1); } 75% { transform: rotate(-6deg); } }
+.btn.ad { margin: 10px auto 0; background: linear-gradient(180deg, #4fb3a9, #2d7d75); box-shadow: 0 4px 0 #1d524d, 0 8px 18px rgba(0, 0, 0, 0.35); }

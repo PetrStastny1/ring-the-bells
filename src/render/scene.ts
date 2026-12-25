@@ -16,6 +16,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  type MeshPhysicalMaterialParameters,
   MeshStandardMaterial,
   PCFShadowMap,
   PerspectiveCamera,
@@ -33,6 +34,8 @@ import {
   SRGBColorSpace,
   TextureLoader,
   Vector2,
+  WebGLRenderTarget,
+  HalfFloatType,
   Vector3,
   WebGLRenderer,
   type Material,
@@ -44,6 +47,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import type { BellSkin, DominoSkin } from '../game/logic/rewards.ts'
 import { FRAGILE_CLEAR, H, type Bell, type Block, type Domino, type Level, type Vec } from '../game/logic/board.ts'
 import { tiltsAt, type Topple } from '../game/logic/topple.ts'
 import roomHdr from '../assets/room.hdr?url'
@@ -57,6 +61,8 @@ export interface Theme {
   table: string
 }
 
+// The default view: from the near long side of the table, turned a touch.
+const BASE_YAW = -0.12
 const THICK = 0.16
 const WIDE = 0.5
 /** The table runs this far past the play area on every side. */
@@ -139,6 +145,65 @@ function domeGeometry(): LatheGeometry {
 /** Painted wooden dominoes: saturated but matte, like the real ones. */
 const PAINT = ['#d8402c', '#ec7a26', '#f1bf2e', '#57ad4a', '#2aa198', '#2f7dcc', '#7a4fbf', '#d9558f']
 
+/** Bell metals by skin: colour, the glow when it rings, metalness and roughness. */
+const BELL_METAL: Record<BellSkin, { color: string; glow: string; metal: number; rough: number }> = {
+  brass: { color: '#e8c47a', glow: '#ffd58a', metal: 1, rough: 0.18 },
+  silver: { color: '#e4e7ec', glow: '#eaf4ff', metal: 1, rough: 0.12 },
+  copper: { color: '#de8a5c', glow: '#ffb48a', metal: 1, rough: 0.2 },
+  rose: { color: '#f2b5a4', glow: '#ffd2c4', metal: 1, rough: 0.16 },
+  black: { color: '#2c2c31', glow: '#ffd58a', metal: 0.7, rough: 0.28 },
+}
+
+/** White marble with soft grey veins, drawn once. */
+function marbleTexture(): Texture {
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const g = c.getContext('2d')!
+  g.fillStyle = '#f3f0ea'
+  g.fillRect(0, 0, 256, 256)
+  const r = rng(7)
+  for (let k = 0; k < 14; k++) {
+    g.strokeStyle = `rgba(120,118,125,${0.08 + r() * 0.22})`
+    g.lineWidth = 0.6 + r() * 2.2
+    g.beginPath()
+    let x = r() * 256
+    let y = -10
+    g.moveTo(x, y)
+    while (y < 266) {
+      x += (r() - 0.5) * 26
+      y += 8 + r() * 14
+      g.lineTo(x, y)
+    }
+    g.stroke()
+  }
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  return t
+}
+
+/** The dominoes' materials for a skin: a row cycles through them three at a time. */
+function dominoMaterials(skin: DominoSkin, painted: Material[]): Material[] {
+  const lacquer = (color: string, extra: Partial<MeshPhysicalMaterialParameters> = {}) => new MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1, ...extra })
+  switch (skin) {
+    case 'candy':
+      return ['#ff9fbd', '#9fd3ff', '#aee8a4', '#ffe48a', '#d4b2ff', '#ffc08f'].map((c) => lacquer(c, { roughness: 0.3 }))
+    case 'ebony':
+      return ['#1d1a19', '#2b211c'].map((c) => lacquer(c, { roughness: 0.18 }))
+    case 'marble': {
+      const map = marbleTexture()
+      return [lacquer('#ffffff', { map, roughness: 0.14 }), lacquer('#efeae6', { map, roughness: 0.14 })]
+    }
+    case 'glass':
+      return ['#6cc8ff', '#ff8fb0', '#7fe896', '#ffd75c'].map((c) => new MeshPhysicalMaterial({ color: c, transmission: 0.85, thickness: 0.5, attenuationColor: c, attenuationDistance: 0.5, roughness: 0.06, ior: 1.5, clearcoat: 1, specularIntensity: 1 }))
+    case 'gold':
+      return ['#ffd27a', '#f5c25a'].map((c) => new MeshPhysicalMaterial({ color: c, metalness: 1, roughness: 0.14, envMapIntensity: 1.6, emissive: '#6b4a10', emissiveIntensity: 0.35 }))
+    case 'neon':
+      return ['#ff3df2', '#3dfcff', '#a6ff3d', '#ffd23d'].map((c) => new MeshPhysicalMaterial({ color: '#141418', emissive: c, emissiveIntensity: 1.5, roughness: 0.4, clearcoat: 0.6 }))
+    default:
+      return painted
+  }
+}
+
 interface Piece {
   pivot: Group
   body: Mesh
@@ -172,6 +237,9 @@ export class TableScene {
   private readonly badges: Mesh[] = []
   private readonly sparks: Spark[] = []
   private readonly paints: Material[] = []
+  /** The dominoes' look now: the painted set or a bought skin. */
+  private skinMats: Material[] = []
+  private bellSkin: BellSkin = 'brass'
   private readonly starter: Material
   private readonly fixedMat: Material
   private readonly geo = new RoundedBoxGeometry(WIDE, H, THICK, 2, 0.025)
@@ -194,7 +262,9 @@ export class TableScene {
   private hintDots: Group | null = null
   private width = 1
   private height = 1
-  private yaw = -0.12
+  private yaw = BASE_YAW
+  private baseYaw = BASE_YAW
+  private backdrop!: Mesh
   private pitch = 0.66
   private zoom = 1
   private baseDist = 14
@@ -233,7 +303,7 @@ export class TableScene {
     const R = 42
     const arc = 1.25 * 3
     const tall = (R * 1.25) / (1376 / 614)
-    const backdrop = new Mesh(new CylinderGeometry(R, R, tall, 96, 1, true, Math.PI - arc / 2, arc), (this.backMat = new MeshBasicMaterial({ side: BackSide, toneMapped: false })))
+    const backdrop = (this.backdrop = new Mesh(new CylinderGeometry(R, R, tall, 96, 1, true, Math.PI - arc / 2, arc), (this.backMat = new MeshBasicMaterial({ side: BackSide, toneMapped: false }))))
     backdrop.position.y = tall / 2 - 13
     this.scene.add(backdrop)
     const pmrem = new PMREMGenerator(this.renderer)
@@ -270,11 +340,14 @@ export class TableScene {
         this.paints.push(new MeshPhysicalMaterial({ color: c, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35, sheen: 0.15 }))
       }
     }
+    this.skinMats = this.paints
     this.starter = new MeshPhysicalMaterial({ color: '#f4efe6', roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.2 })
-    // Fixed pieces: dark varnished walnut, so they read as part of the table, not the player's.
+    // Fixed pieces: dark charcoal lacquer, so they read as not the player's on every table.
     this.fixedMat = new MeshPhysicalMaterial({ color: '#2a2f38', roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.15 })
 
-    this.composer = new EffectComposer(this.renderer)
+    // A multisampled target: the composer otherwise renders without antialiasing and every edge is jagged.
+    const size = this.renderer.getDrawingBufferSize(new Vector2())
+    this.composer = new EffectComposer(this.renderer, new WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), { type: HalfFloatType, samples: 4 }))
     this.composer.addPass(new RenderPass(this.scene, this.camera))
     this.bokeh = new BokehPass(this.scene, this.camera, { focus: 14, aperture: 0.0016, maxblur: 0.008 })
     this.composer.addPass(this.bokeh)
@@ -542,7 +615,8 @@ export class TableScene {
     glow.position.y = 0.006
     const stand = new Mesh(new CylinderGeometry(0.42, 0.45, 0.07, 48), new MeshPhysicalMaterial({ color: '#3a2417', roughness: 0.3, clearcoat: 1 }))
     stand.position.y = 0.035
-    const metal = new MeshPhysicalMaterial({ color: '#e8c47a', metalness: 1, roughness: 0.18, emissive: '#ffd58a', emissiveIntensity: 0 })
+    const m = BELL_METAL[this.bellSkin]
+    const metal = new MeshPhysicalMaterial({ color: m.color, metalness: m.metal, roughness: m.rough, emissive: m.glow, emissiveIntensity: 0 })
     const dome = new Mesh(domeGeometry(), metal)
     dome.position.y = 0.05
     const stem = new Mesh(new CylinderGeometry(0.025, 0.025, 0.12, 12), metal)
@@ -571,38 +645,62 @@ export class TableScene {
 
   private frame(): void {
     if (!this.level) return
-    // Frame what is on the table (start, bells, obstacles) with a margin, not the whole play area.
+    // Frame what is on the table (start, bells, obstacles) with a margin, not the whole play area. On a tall
+    // screen the camera may look along the table's other axis, whichever brings the level closer.
     const L = this.level
     const xs = [L.start.x, ...L.bells.map((b) => b.x), ...L.blocks.flatMap((b) => [b.x - b.hw, b.x + b.hw])]
     const zs = [L.start.z, ...L.bells.map((b) => b.z), ...L.blocks.flatMap((b) => [b.z - b.hd, b.z + b.hd])]
-    const x0 = Math.max(-L.hw, Math.min(...xs) - 0.75)
-    const x1 = Math.min(L.hw, Math.max(...xs) + 0.75)
-    const z0 = Math.max(-L.hd, Math.min(...zs) - 0.75)
-    const z1 = Math.min(L.hd, Math.max(...zs) + 0.75)
-    this.look.set((x0 + x1) / 2, 0, (z0 + z1) / 2 - 0.5)
-    const hw = (x1 - x0) / 2
-    const hd = (z1 - z0) / 2
-    const cx = this.look.x
-    const cz = this.look.z + 0.5
+    const x0 = Math.max(-L.hw, Math.min(...xs) - 0.7)
+    const x1 = Math.min(L.hw, Math.max(...xs) + 0.7)
+    const z0 = Math.max(-L.hd, Math.min(...zs) - 0.7)
+    const z1 = Math.min(L.hd, Math.max(...zs) + 0.7)
+    const cx = (x0 + x1) / 2
+    const cz = (z0 + z1) / 2
     const aspect = this.width / this.height
     this.camera.aspect = aspect
     this.camera.fov = aspect < 1 ? 42 : 32
-    const corners = [new Vector3(cx - hw, 0, cz - hd), new Vector3(cx + hw, 0, cz - hd), new Vector3(cx - hw, 0, cz + hd), new Vector3(cx + hw, 0, cz + hd), new Vector3(cx - hw, 0.8, cz - hd), new Vector3(cx + hw, 0.8, cz - hd)]
-    let d = 3
-    const pitch = aspect < 1 ? 0.56 : 0.66
-    const top = aspect < 1 ? 0.72 : 0.8
-    const bottom = aspect < 1 ? -0.7 : -0.8
-    for (let i = 0; i < 300; i++) {
-      this.placeOrbit(d, -0.12, pitch)
-      const fits = corners.every((c) => {
-        const p = c.clone().project(this.camera)
-        return Math.abs(p.x) < 0.96 && p.y < top && p.y > bottom
-      })
-      if (fits) break
-      d += 0.12
+    const corners: Vector3[] = []
+    for (const y of [0, 0.7]) for (const x of [x0, x1]) for (const z of [z0, z1]) corners.push(new Vector3(x, y, z))
+    const pitch = aspect < 1 ? 0.62 : 0.66
+    const top = aspect < 1 ? 0.7 : 0.8
+    const bottom = aspect < 1 ? -0.66 : -0.8
+    const fit = (yaw: number): number => {
+      // Find the distance at which the box fits, then slide the aim so the box sits in the middle of the
+      // allowed window (a turned view throws it off centre), and fit again.
+      this.look.set(cx, 0, cz)
+      let d = 2.5
+      for (let pass = 0; pass < 3; pass++) {
+        d = 2.5
+        for (let i = 0; i < 400; i++) {
+          this.placeOrbit(d, yaw, pitch)
+          const fits = corners.every((c) => {
+            const p = c.clone().project(this.camera)
+            return Math.abs(p.x) < 0.95 && p.y < top && p.y > bottom
+          })
+          if (fits) break
+          d += 0.06
+        }
+        const ps = corners.map((c) => c.clone().project(this.camera))
+        const mx = (Math.min(...ps.map((p) => p.x)) + Math.max(...ps.map((p) => p.x))) / 2
+        const my = (Math.min(...ps.map((p) => p.y)) + Math.max(...ps.map((p) => p.y))) / 2 - (top + bottom) / 2
+        // Screen right and screen up, laid on the table.
+        const right = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw))
+        const up = new Vector3(-Math.sin(yaw), 0, -Math.cos(yaw))
+        const k = d * Math.tan((this.camera.fov * Math.PI) / 360)
+        this.look.addScaledVector(right, mx * k * this.camera.aspect).addScaledVector(up, (my * k) / Math.sin(pitch))
+      }
+      return d
     }
-    this.baseDist = d
-    this.yaw = -0.12
+    const side = BASE_YAW + Math.PI / 2
+    const dMain = fit(BASE_YAW)
+    const dSide = aspect < 1 ? fit(side) : Infinity
+    this.baseYaw = dSide < dMain * 0.9 ? side : BASE_YAW
+    this.baseDist = fit(this.baseYaw)
+    // The room turns with the camera, so the photo always faces the player.
+    const turn = this.baseYaw - BASE_YAW
+    this.backdrop.rotation.y = turn
+    this.scene.environmentRotation.y = turn
+    this.yaw = this.baseYaw
     this.pitch = pitch
     this.zoom = 1
     this.applyOrbit()
@@ -634,7 +732,7 @@ export class TableScene {
 
   orbit(dx: number, dy: number): void {
     if (this.follow) return
-    this.yaw = Math.max(-0.9, Math.min(0.9, this.yaw - dx * 0.006))
+    this.yaw = Math.max(this.baseYaw - 0.9, Math.min(this.baseYaw + 0.9, this.yaw - dx * 0.006))
     this.pitch = Math.max(0.3, Math.min(1.32, this.pitch + dy * 0.004))
     this.applyOrbit()
   }
@@ -668,6 +766,22 @@ export class TableScene {
     return { x: ((v.x + 1) / 2) * this.width, y: ((1 - v.y) / 2) * this.height }
   }
 
+  /** Dresses the dominoes and bells in the player's skins (pieces already standing change too). */
+  setSkins(domino: DominoSkin, bell: BellSkin): void {
+    this.skinMats = dominoMaterials(domino, this.paints)
+    this.bellSkin = bell
+    const m = BELL_METAL[bell]
+    for (const toy of this.toys) {
+      toy.metal.color.set(m.color)
+      toy.metal.emissive.set(m.glow)
+      toy.metal.metalness = m.metal
+      toy.metal.roughness = m.rough
+    }
+    this.pieces.forEach((p, i) => {
+      if (i > 0 && p.body.material !== this.fixedMat) p.body.material = this.skinMats[Math.floor((i - 1) / 3) % this.skinMats.length]
+    })
+  }
+
   sync(dominoes: readonly Domino[]): void {
     while (this.pieces.length > dominoes.length) {
       const p = this.pieces.pop()!
@@ -675,7 +789,7 @@ export class TableScene {
     }
     for (let i = this.pieces.length; i < dominoes.length; i++) {
       const d = dominoes[i]
-      const body = new Mesh(this.geo, i === 0 ? this.starter : d.stroke === -2 ? this.fixedMat : this.paints[Math.floor((i - 1) / 3) % this.paints.length])
+      const body = new Mesh(this.geo, i === 0 ? this.starter : d.stroke === -2 ? this.fixedMat : this.skinMats[Math.floor((i - 1) / 3) % this.skinMats.length])
       body.castShadow = true
       body.receiveShadow = true
       body.position.set(0, H / 2, -THICK / 2)

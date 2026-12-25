@@ -6,6 +6,8 @@ import { TableScene } from '../render/scene.ts'
 import * as sound from '../audio.ts'
 import { detectLang, getLang, setLang, t, type Lang } from '../i18n/i18n.ts'
 import { load, store, type Save } from '../save.ts'
+import { BELL_SKINS, buy, chestAt, dailyLevel, dailyStreak, dayNumber, DOMINO_SKINS, levelCoins, openChest, winDaily, type BellSkin, type Chest, type DominoSkin } from '../game/logic/rewards.ts'
+import type { Platform } from '../platform/index.ts'
 import { icon } from './icons.ts'
 
 type Phase = 'title' | 'build' | 'toppling' | 'result' | 'replay'
@@ -33,6 +35,7 @@ export class App {
   private readonly scene: TableScene
   private readonly ui = el('div', 'ui')
   private readonly save: Save
+  private readonly platform: Platform
   private phase: Phase = 'title'
   private li = 0
   private level: Level = LEVELS[0]
@@ -53,12 +56,20 @@ export class App {
   private hud: { counter: HTMLElement; stars: HTMLElement; push: HTMLButtonElement; label: HTMLElement } | null = null
   private sheet: HTMLElement | null = null
   private tutorialDone = false
+  /** The day of the daily table being played, or null in the campaign. */
+  private dailyDay: number | null = null
+  /** Levels won since the last between-levels ad. */
+  private sinceAd = 0
 
-  constructor(root: HTMLElement) {
+  constructor(root: HTMLElement, platform: Platform) {
+    this.platform = platform
     this.save = load()
-    setLang(this.save.lang ?? detectLang())
-    sound.setSound(this.save.sound)
+    const portal = platform.locale()
+    setLang(this.save.lang ?? (portal?.toLowerCase().startsWith('cs') ? 'cs' : portal ? 'en' : detectLang()))
+    sound.setSound(this.save.sound && !platform.forcedMute())
+    platform.onForcedMuteChange((muted) => sound.setSound(this.save.sound && !muted))
     this.scene = new TableScene(root)
+    this.scene.setSkins(this.save.skin.domino, this.save.skin.bell)
     root.appendChild(this.ui)
     root.appendChild(this.hand)
     root.appendChild(this.marker)
@@ -114,6 +125,8 @@ export class App {
 
   private showTitle(): void {
     this.phase = 'title'
+    this.dailyDay = null
+    this.platform.gameplayStop()
     this.clearUi()
     this.loadLevel(0, false)
     const wrap = el('div', 'title-screen')
@@ -135,7 +148,11 @@ export class App {
     const world = WORLDS[Math.floor(next / PER_WORLD)]
     wrap.appendChild(button('btn big primary', `${icon('play', 28)}<span>${t('level', { n: next + 1 })}</span>`, t('play'), () => this.start(next)))
     wrap.appendChild(el('p', 'world-line', `${getLang() === 'cs' ? world.nameCs : world.nameEn} · ${this.starTotal()} ${icon('star', 16)}`))
-    wrap.appendChild(button('btn', `${icon('house', 22)}<span>${t('levels')}</span>`, t('levels'), () => this.openLevels(Math.floor(next / PER_WORLD))))
+    const row = el('div', 'title-row')
+    row.appendChild(button('btn', `${icon('house', 22)}<span>${t('levels')}</span>`, t('levels'), () => this.openLevels(Math.floor(next / PER_WORLD))))
+    row.appendChild(button('btn', `${icon('shopping-bag', 22)}<span>${t('shop')}</span>`, t('shop'), () => this.openShop('domino')))
+    wrap.appendChild(row)
+    wrap.appendChild(this.dailyButton())
     const bar = el('div', 'title-bar')
     bar.appendChild(el('div', 'coin-pill', `${icon('coins', 20)}<span>${this.save.coins}</span>`))
     bar.appendChild(button('btn round', icon('settings', 24), t('settings'), () => this.openSettings()))
@@ -150,6 +167,84 @@ export class App {
 
   private starTotal(): number {
     return Object.values(this.save.stars).reduce((a, b) => a + b, 0)
+  }
+
+  /** Levels won so far (the daily table picks from the twenty before this). */
+  private reached(): number {
+    const first = LEVELS.findIndex((l) => !this.save.stars[l.id])
+    return first < 0 ? LEVELS.length : first
+  }
+
+  private today(): number {
+    return dayNumber(Date.now() - new Date().getTimezoneOffset() * 60_000)
+  }
+
+  /** The daily table on the title screen: locked, ready with the streak, or done for today. */
+  private dailyButton(): HTMLElement {
+    const day = this.today()
+    const i = dailyLevel(day, this.reached())
+    const streak = dailyStreak(this.save.daily, day)
+    const done = this.save.daily.day === day
+    const sub = i === null ? t('dailyLocked') : done ? t('dailyDone') : streak > 0 ? t('streak', { n: streak }) : `+${50 + 10 * Math.min(6, streak)}`
+    const b = button(`btn daily${done ? ' done' : ''}`, `${icon(done ? 'check' : 'calendar-days', 22)}<span class="daily-text"><b>${t('daily')}</b><small>${streak > 0 && !done ? `${icon('flame', 14)} ` : ''}${sub}</small></span>`, t('daily'), () => {
+      if (i === null) return
+      this.dailyDay = done ? null : day
+      this.start(i, this.dailyDay)
+    })
+    b.disabled = i === null
+    return b
+  }
+
+  /** Swatches for a skin tile in the shop: three little dominoes, or a bell dome. */
+  private swatch(kind: 'domino' | 'bell', id: string): string {
+    return `<span class="swatch ${kind} sk-${id}">${kind === 'domino' ? '<i></i><i></i><i></i>' : '<i></i>'}</span>`
+  }
+
+  /** The shop: domino and bell skins, bought with coins and worn straight away. */
+  private openShop(kind: 'domino' | 'bell'): void {
+    const sheet = this.openSheet(t('shop'))
+    sheet.classList.add('wide')
+    const purse = el('div', 'coin-pill shop-purse', `${icon('coins', 20)}<span>${this.save.coins}</span>`)
+    const tabs = el('div', 'shop-tabs')
+    const grid = el('div', 'shop-grid')
+    const draw = (k: 'domino' | 'bell') => {
+      tabs.querySelectorAll('button').forEach((b, n) => b.classList.toggle('on', (n === 0) === (k === 'domino')))
+      purse.querySelector('span')!.textContent = String(this.save.coins)
+      grid.innerHTML = ''
+      const list = k === 'domino' ? DOMINO_SKINS : BELL_SKINS
+      for (const offer of list) {
+        const owned = (this.save.owned[k] as string[]).includes(offer.id)
+        const worn = this.save.skin[k] === offer.id
+        const name = t(`skin_${offer.id}` as Parameters<typeof t>[0])
+        const tag = worn ? `${icon('check', 16)}<span>${t('equipped')}</span>` : owned ? `<span>${t('equip')}</span>` : `${icon('coins', 16)}<span>${offer.price}</span>`
+        const tile = button(`shop-tile${worn ? ' worn' : ''}${owned ? '' : ' for-sale'}${!owned && this.save.coins < offer.price ? ' short' : ''}`, `${this.swatch(k, offer.id)}<b>${name}</b><em>${tag}</em>`, name, () => {
+          if (owned) {
+            this.save.skin = { ...this.save.skin, [k]: offer.id }
+          } else {
+            const w = k === 'domino' ? buy(this.save, 'domino', offer.id as DominoSkin) : buy(this.save, 'bell', offer.id as BellSkin)
+            if (!w) {
+              tile.classList.remove('shake')
+              void tile.offsetWidth
+              tile.classList.add('shake')
+              sound.nope()
+              return
+            }
+            Object.assign(this.save, w)
+            sound.win()
+          }
+          store(this.save)
+          this.scene.setSkins(this.save.skin.domino, this.save.skin.bell)
+          const pill = this.ui.querySelector('.title-bar .coin-pill span')
+          if (pill) pill.textContent = String(this.save.coins)
+          draw(k)
+        })
+        grid.appendChild(tile)
+      }
+    }
+    tabs.appendChild(button('world-tab', `${icon('star', 18)}<span>${t('dominoes')}</span>`, t('dominoes'), () => draw('domino')))
+    tabs.appendChild(button('world-tab', `${icon('bell', 18)}<span>${t('bells')}</span>`, t('bells'), () => draw('bell')))
+    sheet.append(purse, tabs, grid)
+    draw(kind)
   }
 
   /** A level opens once the one before it is won. */
@@ -189,7 +284,9 @@ export class App {
     tabs.children[w]?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }
 
-  private start(i: number): void {
+  private start(i: number, daily: number | null = null): void {
+    this.dailyDay = daily
+    this.platform.gameplayStart()
     this.clearUi()
     this.loadLevel(i, true)
     this.buildHud()
@@ -218,7 +315,7 @@ export class App {
     const top = el('div', 'hud-top')
     top.appendChild(button('btn round', icon('pause', 24), t('paused'), () => this.pause()))
     const mid = el('div', 'hud-mid')
-    const label = el('div', 'level-label', t('level', { n: this.level.id }))
+    const label = el('div', 'level-label', this.dailyDay !== null ? t('daily') : t('level', { n: this.level.id }))
     const counter = el('div', 'brick-pill', `<i class="brick"></i><span>0</span>`)
     const starRow = el('div', 'hud-stars')
     mid.append(label, counter, starRow)
@@ -305,7 +402,7 @@ export class App {
       sheet.querySelectorAll('.setting').forEach((n) => n.remove())
       sheet.appendChild(row(t('sound'), this.save.sound ? 'volume-2' : 'volume-x', this.save.sound ? t('on') : t('off'), () => {
         this.save.sound = !this.save.sound
-        sound.setSound(this.save.sound)
+        sound.setSound(this.save.sound && !this.platform.forcedMute())
         store(this.save)
         render()
       }))
@@ -370,23 +467,58 @@ export class App {
     this.phase = 'result'
     const used = this.used()
     const card = el('div', 'result')
+    this.platform.gameplayStop()
     if (r.allRung) {
       const s = stars(this.level, used)
-      const coins = 10 + s * 5
       const before = this.save.stars[this.level.id] ?? 0
+      let coins = levelCoins(before, s)
+      if (this.dailyDay !== null) {
+        const d = winDaily(this.save.daily, this.dailyDay)
+        this.save.daily = d.daily
+        coins += d.coins
+      }
       this.save.stars[this.level.id] = Math.max(before, s)
       this.save.coins += coins
+      // A chest the first time a level that ends a group of five is won.
+      let chest: Chest | null = null
+      if (before === 0 && this.dailyDay === null && !this.save.chests.includes(this.level.id)) {
+        chest = chestAt(this.level.id, this.save)
+        if (chest) {
+          Object.assign(this.save, openChest(this.save, chest))
+          this.save.chests.push(this.level.id)
+        }
+      }
       store(this.save)
+      this.sinceAd++
       sound.win()
       this.scene.celebrate()
+      if (s === 3 || chest?.world) this.platform.happytime()
       card.classList.add('win')
       card.appendChild(el('div', 'big-stars', [0, 1, 2].map((k) => `<i class="${k < s ? 'on' : ''}" style="--k:${k}">${icon('star', 54)}</i>`).join('')))
       card.appendChild(el('h2', '', t('done')))
-      card.appendChild(el('div', 'coin-pill gain', `${icon('coins', 22)}<span>${t('coins', { n: coins })}</span>`))
+      const gain = el('div', 'coin-pill gain', `${icon('coins', 22)}<span>${t('coins', { n: coins })}</span>`)
+      card.appendChild(gain)
+      if (chest) card.appendChild(this.chestCard(chest))
+      if (this.platform.adsEnabled && coins >= 20) {
+        const twice = button('btn ad', `${icon('clapperboard', 22)}<span>${t('doubleCoins')} +${coins}</span>`, t('doubleCoins'), async () => {
+          twice.disabled = true
+          const watched = await this.platform.rewarded({ started: () => sound.setSound(false), ended: () => sound.setSound(this.save.sound && !this.platform.forcedMute()) })
+          if (!watched) {
+            twice.disabled = false
+            return
+          }
+          this.save.coins += coins
+          store(this.save)
+          gain.querySelector('span')!.textContent = t('coins', { n: coins * 2 })
+          twice.remove()
+        })
+        card.appendChild(twice)
+      }
       const row = el('div', 'result-buttons')
       row.appendChild(button('btn', icon('film', 24), t('replay'), () => this.replay()))
       row.appendChild(button('btn', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
-      if (this.li < LEVELS.length - 1) row.appendChild(button('btn primary wide', `<span>${t('next')}</span>${icon('arrow-right', 24)}`, t('next'), () => this.start(this.li + 1)))
+      if (this.dailyDay !== null) row.appendChild(button('btn primary wide', `${icon('house', 22)}<span>${t('menu')}</span>`, t('menu'), () => this.showTitle()))
+      else if (this.li < LEVELS.length - 1) row.appendChild(button('btn primary wide', `<span>${t('next')}</span>${icon('arrow-right', 24)}`, t('next'), () => this.next()))
       else row.appendChild(button('btn primary wide', `${icon('house', 22)}<span>${t('comingSoon')}</span>`, t('menu'), () => this.showTitle()))
       card.appendChild(row)
     } else {
@@ -399,6 +531,28 @@ export class App {
       card.appendChild(row)
     }
     this.ui.appendChild(card)
+  }
+
+  /** What a chest held: coins and, now and then, a new skin. */
+  private chestCard(chest: Chest): HTMLElement {
+    const box = el('div', `chest-card${chest.world ? ' world' : ''}`)
+    box.appendChild(el('div', 'chest-lid', icon('gift', 40)))
+    const inside = el('div', 'chest-inside')
+    inside.appendChild(el('b', '', chest.world ? t('worldChest') : t('chest')))
+    inside.appendChild(el('span', 'chest-coins', `${icon('coins', 18)}+${chest.coins}`))
+    if (chest.domino) inside.appendChild(el('span', 'chest-skin', `${this.swatch('domino', chest.domino)}${t('newSkin')}: ${t(`skin_${chest.domino}` as Parameters<typeof t>[0])}`))
+    if (chest.bell) inside.appendChild(el('span', 'chest-skin', `${this.swatch('bell', chest.bell)}${t('newSkin')}: ${t(`skin_${chest.bell}` as Parameters<typeof t>[0])}`))
+    box.appendChild(inside)
+    return box
+  }
+
+  /** On to the next level, with a short portal ad every third win (none on CrazyGames before Full Launch). */
+  private async next(): Promise<void> {
+    if (this.sinceAd >= 3 && this.platform.adsEnabled) {
+      this.sinceAd = 0
+      await this.platform.midgame({ started: () => sound.setSound(false), ended: () => sound.setSound(this.save.sound && !this.platform.forcedMute()) })
+    }
+    this.start(this.li + 1)
   }
 
   /** Plays the last fall again with the follow camera and the slow motion, then brings the card back. */
