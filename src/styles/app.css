@@ -184,9 +184,16 @@ canvas { display: block; position: absolute; inset: 0; }
 @media (max-height: 460px) {
   .result { bottom: 8px; padding: 10px 14px; gap: 6px; transform: translateX(-50%) scale(0.82); transform-origin: bottom center; }
   .result .big-stars svg { width: 38px; height: 38px; }
+  .sheet { padding: 10px 14px; max-height: calc(100vh - 16px); overflow-y: auto; }
+  .sheet-head { margin-bottom: 6px; }
+  .sheet-head h2 { font-size: 20px; }
+  .sheet-buttons { gap: 6px; }
+  .sheet-buttons .btn { padding: 8px 16px; }
+  .controls-hint { margin-top: 6px; }
 }
 /* Big desktop frames: the HUD and menus grow with the window, so they read at 1080p. */
 @media (min-height: 760px) and (min-aspect-ratio: 1/1) { .ui { zoom: 1.25; } }
 @media (min-height: 1000px) and (min-aspect-ratio: 1/1) { .ui { zoom: 1.5; } }
 
 .controls-hint { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--ivory-dim); text-align: center; }
+.key-cap { margin-left: 8px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.45); font: 700 12px/1.4 var(--font); opacity: 0.85; }

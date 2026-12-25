@@ -334,6 +334,7 @@ export class App {
     right.appendChild(button('btn round', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
     top.appendChild(right)
     const push = button('btn push', `${icon('hand', 30)}<span>${t('push')}</span>`, t('push'), () => this.go())
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) push.appendChild(el('kbd', 'key-cap', t('spaceKey')))
     this.ui.append(top, push)
     this.hud = { counter, stars: starRow, push, label }
   }
@@ -353,17 +354,19 @@ export class App {
   }
 
   private pause(): void {
-    if (this.phase === 'title' || this.sheet) return
+    if (this.phase === 'title' || this.phase === 'result' || this.sheet) return
     this.paused = true
     this.platform.gameplayStop()
     const sheet = this.openSheet(t('paused'))
     const list = el('div', 'sheet-buttons')
     list.appendChild(button('btn primary', `${icon('play', 22)}<span>${t('resume')}</span>`, t('resume'), () => this.closeSheet()))
     list.appendChild(button('btn', `${icon('rotate-ccw', 22)}<span>${t('restart')}</span>`, t('restart'), () => {
+      this.paused = false
       this.closeSheet()
       this.restart()
     }))
     list.appendChild(button('btn', `${icon('settings', 22)}<span>${t('settings')}</span>`, t('settings'), () => {
+      this.paused = false
       this.closeSheet()
       this.paused = true
       this.openSettings()
@@ -395,9 +398,14 @@ export class App {
   }
 
   private closeSheet(): void {
+    const wasPaused = this.paused && this.sheet !== null
     this.sheet?.remove()
     this.sheet = null
     this.paused = false
+    // Back from a pause into a row that is falling, a replay or a row being built: play resumes.
+    if (wasPaused && (this.phase === 'toppling' || this.phase === 'replay' || (this.phase === 'build' && this.used() > 0))) {
+      this.platform.gameplayStart()
+    }
   }
 
   private openSettings(): void {
@@ -652,7 +660,7 @@ export class App {
       const b = this.hud?.push.getBoundingClientRect()
       if (b) {
         const press = (this.clock * 1.6) % 1
-        this.hand.style.transform = `translate(${b.left + b.width * 0.55}px, ${b.top + b.height * 0.45 + (press < 0.3 ? 8 : 0)}px)`
+        this.hand.style.transform = `translate(${b.left + b.width * 0.86}px, ${b.top + b.height * 0.62 + (press < 0.3 ? 8 : 0)}px)`
       }
       return
     }

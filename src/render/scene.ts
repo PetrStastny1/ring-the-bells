@@ -850,10 +850,12 @@ export class TableScene {
     const gs = L.gates ?? []
     const xs = [L.start.x, ...L.bells.map((b) => b.x), ...L.blocks.flatMap((b) => [b.x - b.hw, b.x + b.hw]), ...gs.flatMap((g) => [g.x1, g.x2, g.sx])]
     const zs = [L.start.z, ...L.bells.map((b) => b.z), ...L.blocks.flatMap((b) => [b.z - b.hd, b.z + b.hd]), ...gs.flatMap((g) => [g.z1, g.z2, g.sz])]
-    const x0 = Math.max(-L.hw, Math.min(...xs) - 0.7)
-    const x1 = Math.min(L.hw, Math.max(...xs) + 0.7)
-    const z0 = Math.max(-L.hd, Math.min(...zs) - 0.7)
-    const z1 = Math.min(L.hd, Math.max(...zs) + 0.7)
+    // A phone held upright is short of width, so it frames tighter.
+    const pad = this.width < this.height ? 0.55 : 0.7
+    const x0 = Math.max(-L.hw, Math.min(...xs) - pad)
+    const x1 = Math.min(L.hw, Math.max(...xs) + pad)
+    const z0 = Math.max(-L.hd, Math.min(...zs) - pad)
+    const z1 = Math.min(L.hd, Math.max(...zs) + pad)
     const cx = (x0 + x1) / 2
     const cz = (z0 + z1) / 2
     const aspect = this.width / this.height
@@ -861,16 +863,18 @@ export class TableScene {
     this.camera.fov = aspect < 1 ? 42 : 32
     const corners: Vector3[] = []
     for (const y of [0, 0.7]) for (const x of [x0, x1]) for (const z of [z0, z1]) corners.push(new Vector3(x, y, z))
-    const pitch = aspect < 1 ? 0.62 : 0.42
+    const pitch = aspect < 1 ? 1.05 : 0.42
     const top = aspect < 1 ? 0.7 : this.height < 500 ? 0.4 : 0.45
-    const bottom = aspect < 1 ? -0.66 : -0.82
+    const bottom = aspect < 1 ? -0.72 : -0.82
     const fit = (yaw: number): number => {
       // Find the distance at which the box fits, then slide the aim so the box sits in the middle of the
       // allowed window (a turned view throws it off centre), and fit again.
       this.look.set(cx, 0, cz)
-      let d = 2.5
+      // A phone held upright may come closer than a wide screen, so small tables fill it.
+      const near = aspect < 1 ? 1.4 : 2.5
+      let d = near
       for (let pass = 0; pass < 3; pass++) {
-        d = 2.5
+        d = near
         for (let i = 0; i < 400; i++) {
           this.placeOrbit(d, yaw, pitch)
           const fits = corners.every((c) => {
