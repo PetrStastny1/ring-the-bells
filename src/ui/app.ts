@@ -69,6 +69,7 @@ export class App {
     const portal = platform.locale()
     setLang(this.save.lang ?? (portal?.toLowerCase().startsWith('cs') ? 'cs' : portal ? 'en' : detectLang()))
     sound.setSound(this.save.sound && !platform.forcedMute())
+    sound.setMusic(this.save.music)
     platform.onForcedMuteChange((muted) => sound.setSound(this.save.sound && !muted))
     this.scene = new TableScene(root)
     this.scene.setSkins(this.save.skin.domino, this.save.skin.bell)
@@ -132,6 +133,7 @@ export class App {
     this.phase = 'title'
     this.dailyDay = null
     this.platform.gameplayStop()
+    sound.music('menu')
     this.clearUi()
     this.loadLevel(0, false)
     const wrap = el('div', 'title-screen')
@@ -235,7 +237,7 @@ export class App {
               return
             }
             Object.assign(this.save, w)
-            sound.win()
+            sound.star()
           }
           store(this.save)
           this.scene.setSkins(this.save.skin.domino, this.save.skin.bell)
@@ -293,6 +295,7 @@ export class App {
     this.dailyDay = daily
     // Gameplay starts for the portal at the player's first touch on the table, not when the level loads.
     this.platform.gameplayStop()
+    sound.music('play')
     this.clearUi()
     this.loadLevel(i, true)
     this.buildHud()
@@ -415,6 +418,12 @@ export class App {
         store(this.save)
         render()
       }))
+      sheet.appendChild(row(t('music'), 'music', this.save.music ? t('on') : t('off'), () => {
+        this.save.music = !this.save.music
+        sound.setMusic(this.save.music)
+        store(this.save)
+        render()
+      }))
       sheet.appendChild(row(t('language'), 'languages', getLang() === 'cs' ? 'Čeština' : 'English', () => {
         const next: Lang = getLang() === 'cs' ? 'en' : 'cs'
         setLang(next)
@@ -508,7 +517,10 @@ export class App {
       card.appendChild(el('h2', '', t('done')))
       const gain = el('div', 'coin-pill gain', `${icon('coins', 22)}<span>${t('coins', { n: coins })}</span>`)
       card.appendChild(gain)
-      if (chest) card.appendChild(this.chestCard(chest))
+      if (chest) {
+        card.appendChild(this.chestCard(chest))
+        sound.star()
+      }
       const row = el('div', 'result-buttons')
       row.appendChild(button('btn', icon('film', 24), t('replay'), () => this.replay()))
       row.appendChild(button('btn', icon('rotate-ccw', 24), t('restart'), () => this.restart()))
@@ -533,6 +545,7 @@ export class App {
         card.appendChild(twice)
       }
     } else {
+      sound.fail()
       card.classList.add('fail')
       card.appendChild(el('div', 'fail-bell', icon('bell', 52)))
       card.appendChild(el('h2', '', r.fault === 'order' ? t('wrongOrder') : r.fault === 'gong' ? t('gongOnce') : r.fault === 'sync' ? t('syncApart') : r.fault === 'colour' ? t('wrongColour') : t('silent')))
@@ -771,8 +784,12 @@ export class App {
       }
     })
     document.addEventListener('visibilitychange', () => {
+      // Hidden page: all sound stops on every screen; a level pauses.
+      sound.setHidden(document.hidden)
       if (document.hidden && this.phase !== 'title') this.pause()
     })
+    window.addEventListener('pagehide', () => sound.setHidden(true))
+    window.addEventListener('pageshow', () => sound.setHidden(document.hidden))
   }
 
   private strokeStart = 0

@@ -9,7 +9,7 @@ Use the user's development rules. Standalone TypeScript + Vite + three.js HTML5 
 - `src/render/scene.ts`: three.js table in the room photo, painted dominoes with contact shadows, desk bells, books, follow camera, depth of field. `src/assets/`: built by `tools/assets/build.py` (never edit by hand). `tools/video.ts`: stepped-clock phone video (`?capture`). Reads the board, never changes it.
 - `src/ui/app.ts`: screens, HUD, input and game state. `src/ui/icons.ts`: Lucide (ISC) inlined.
 - `src/platform/`: local, CrazyGames and Poki adapters (`npm run build:crazygames`, `build:crazygames-full`, `build:poki`). SDK calls stay here.
-- `src/audio.ts`: synthesised Web Audio. `src/save.ts`: versioned localStorage save (key `ring-the-bells/save`, reads the old `topple-town/save`).
+- `src/audio.ts`: CC0 samples and music from `public/audio/` (see THIRD_PARTY_NOTICES.md), loaded after the first touch, with synthesised stand-ins; stops while the page is hidden. `src/save.ts`: versioned localStorage save (key `ring-the-bells/save`, reads the old `topple-town/save`).
 - `src/i18n/en.json`, `cs.json`: player-facing text, English default.
 - `src/styles/tokens.css`: the only source of colours, type, spacing and motion.
 - `tools/shots.ts`: stills of a level being solved. `tools/worlds.ts`: one still per world. `tools/rewards-shots.ts`: title, shop, chest, skins.

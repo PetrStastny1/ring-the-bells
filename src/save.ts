@@ -11,6 +11,7 @@ export interface Save {
   chests: number[]
   daily: Daily
   sound: boolean
+  music: boolean
   lang: 'en' | 'cs' | null
 }
 
@@ -28,6 +29,7 @@ function fresh(): Save {
     chests: [],
     daily: { day: -1, streak: 0 },
     sound: true,
+    music: true,
     lang: null,
   }
 }
@@ -56,6 +58,7 @@ export function load(): Save {
       },
       chests: Array.isArray(s.chests) ? s.chests.filter((n) => Number.isInteger(n)) : [],
       daily: s.daily && Number.isFinite(s.daily.day) && Number.isFinite(s.daily.streak) ? s.daily : base.daily,
+      music: typeof s.music === 'boolean' ? s.music : true,
     }
   } catch {
     return fresh()
