@@ -27,6 +27,8 @@ import {
   RingGeometry,
   Scene,
   SphereGeometry,
+  TorusGeometry,
+  PointLight,
   SRGBColorSpace,
   TextureLoader,
   Vector2,
@@ -45,10 +47,14 @@ import { H, type Bell, type Block, type Domino, type Level, type Vec } from '../
 import { tiltsAt, type Topple } from '../game/logic/topple.ts'
 import roomHdr from '../assets/room.hdr?url'
 import roomJpg from '../assets/room.jpg?url'
-import oakDiff from '../assets/oak_diff.jpg?url'
-import oakRough from '../assets/oak_rough.jpg?url'
-import oakNor from '../assets/oak_nor_gl.jpg?url'
-import backdropJpg from '../assets/backdrop.jpg?url'
+// Every world's room photo and table surface, by file name (rooms/w3.jpg, tables/walnut_diff.jpg ...).
+const ROOMS = import.meta.glob('../assets/rooms/*.jpg', { query: '?url', import: 'default', eager: true }) as Record<string, string>
+const TABLES = import.meta.glob('../assets/tables/*.jpg', { query: '?url', import: 'default', eager: true }) as Record<string, string>
+
+export interface Theme {
+  room: number
+  table: string
+}
 
 const THICK = 0.16
 const WIDE = 0.5
@@ -148,7 +154,11 @@ export class TableScene {
   private readonly blobMat: MeshBasicMaterial
   private readonly ray = new Raycaster()
   private readonly plane = new Plane(new Vector3(0, 1, 0), 0)
-  private readonly oak: { map: Texture; rough: Texture; nor: Texture }
+  private readonly tex = new TextureLoader()
+  private readonly cache = new Map<string, Texture>()
+  private readonly tableMat: MeshPhysicalMaterial
+  private readonly backMat: MeshBasicMaterial
+  private theme: Theme = { room: 1, table: 'oak' }
   private readonly pages = pagesTexture()
   private readonly sparkGeo = new SphereGeometry(0.03, 6, 4)
   private level: Level | null = null
@@ -163,7 +173,7 @@ export class TableScene {
   private pitch = 0.66
   private zoom = 1
   private baseDist = 14
-  private readonly look = new Vector3(0, 0, 0.4)
+  private look = new Vector3(0, 0, 0.4)
   private readonly camPos = new Vector3()
   private readonly camAim = new Vector3()
   private follow = false
@@ -180,15 +190,8 @@ export class TableScene {
     this.renderer.shadowMap.type = PCFShadowMap
     host.appendChild(this.renderer.domElement)
 
-    const tex = new TextureLoader()
-    const load = (url: string, srgb: boolean) => {
-      const t = tex.load(url)
-      if (srgb) t.colorSpace = SRGBColorSpace
-      t.wrapS = t.wrapT = RepeatWrapping
-      t.anisotropy = this.renderer.capabilities.getMaxAnisotropy()
-      return t
-    }
-    this.oak = { map: load(oakDiff, true), rough: load(oakRough, false), nor: load(oakNor, false) }
+    const tex = this.tex
+    this.tableMat = new MeshPhysicalMaterial({ roughness: 0.9, normalScale: new Vector2(0.6, 0.6), clearcoat: 0.25, clearcoatRoughness: 0.35 })
 
     // The room: the photo behind, its light on everything.
     const bg = tex.load(roomJpg)
@@ -202,15 +205,11 @@ export class TableScene {
     this.scene.backgroundBlurriness = 0.06
     // The room behind the table: a softened photo on a wide curved backdrop (three mirrored copies, so no edge
     // shows while the view turns). The HDRI still lights the scene and fills what the backdrop does not cover.
-    const back = tex.load(backdropJpg)
-    back.colorSpace = SRGBColorSpace
     const R = 42
     const arc = 1.25 * 3
     const tall = (R * 1.25) / (1376 / 614)
-    const backdrop = new Mesh(new CylinderGeometry(R, R, tall, 96, 1, true, Math.PI - arc / 2, arc), new MeshBasicMaterial({ map: back, side: BackSide, toneMapped: false }))
+    const backdrop = new Mesh(new CylinderGeometry(R, R, tall, 96, 1, true, Math.PI - arc / 2, arc), (this.backMat = new MeshBasicMaterial({ side: BackSide, toneMapped: false })))
     backdrop.position.y = tall / 2 - 13
-    back.wrapS = RepeatWrapping
-    back.repeat.x = -1
     this.scene.add(backdrop)
     const pmrem = new PMREMGenerator(this.renderer)
     new HDRLoader().load(roomHdr, (hdr) => {
@@ -255,7 +254,40 @@ export class TableScene {
     this.composer.addPass(new OutputPass())
   }
 
-  setLevel(level: Level): void {
+  private texture(url: string, srgb: boolean, repeat = true): Texture {
+    let t = this.cache.get(url)
+    if (!t) {
+      t = this.tex.load(url)
+      if (srgb) t.colorSpace = SRGBColorSpace
+      if (repeat) t.wrapS = t.wrapT = RepeatWrapping
+      t.anisotropy = this.renderer.capabilities.getMaxAnisotropy()
+      this.cache.set(url, t)
+    }
+    return t
+  }
+
+  /** The world's room photo and table surface (files load once and stay cached). */
+  private applyTheme(tw: number, td: number): void {
+    const room = ROOMS[`../assets/rooms/w${this.theme.room}.jpg`] ?? ROOMS['../assets/rooms/w1.jpg']
+    const back = this.texture(room, true)
+    back.wrapS = RepeatWrapping
+    back.repeat.x = -1
+    this.backMat.map = back
+    this.backMat.needsUpdate = true
+    const name = TABLES[`../assets/tables/${this.theme.table}_diff.jpg`] ? this.theme.table : 'oak'
+    const map = this.texture(TABLES[`../assets/tables/${name}_diff.jpg`], true)
+    const rough = this.texture(TABLES[`../assets/tables/${name}_rough.jpg`], false)
+    const nor = this.texture(TABLES[`../assets/tables/${name}_nor.jpg`], false)
+    // About 40 cm of surface per texture repeat (a domino is about 5 cm tall).
+    for (const t of [map, rough, nor]) t.repeat.set((tw * 2) / 8, (td * 2) / 8)
+    this.tableMat.map = map
+    this.tableMat.roughnessMap = rough
+    this.tableMat.normalMap = nor
+    this.tableMat.needsUpdate = true
+  }
+
+  setLevel(level: Level, theme: Theme = this.theme): void {
+    this.theme = theme
     this.level = level
     this.fall = null
     this.follow = false
@@ -266,16 +298,12 @@ export class TableScene {
     const { hw, hd } = level
     const tw = hw + RIM_X
     const td = hd + RIM_Z
-    // About 40 cm of oak per texture repeat (a domino is about 5 cm tall).
-    for (const t of [this.oak.map, this.oak.rough, this.oak.nor]) t.repeat.set((tw * 2) / 8, (td * 2) / 8)
-    const top = new Mesh(
-      new RoundedBoxGeometry(tw * 2, 0.9, td * 2, 4, 0.18),
-      new MeshPhysicalMaterial({ map: this.oak.map, roughnessMap: this.oak.rough, normalMap: this.oak.nor, normalScale: new Vector2(0.6, 0.6), roughness: 0.9, clearcoat: 0.25, clearcoatRoughness: 0.35 }),
-    )
+    this.applyTheme(tw, td)
+    const top = new Mesh(new RoundedBoxGeometry(tw * 2, 0.9, td * 2, 4, 0.18), this.tableMat)
     top.position.y = -0.45
     top.receiveShadow = true
     this.board.add(top)
-    for (const b of level.blocks) this.board.add(this.books(b))
+    for (const b of level.blocks) this.board.add(this.decor(b))
     level.bells.forEach((b) => this.bell(b))
     this.startRing = new Mesh(new RingGeometry(0.34, 0.42, 48), new MeshBasicMaterial({ color: '#fff1cf', transparent: true, opacity: 0.5, blending: AdditiveBlending, depthWrite: false }))
     this.startRing.rotation.x = -Math.PI / 2
@@ -291,6 +319,147 @@ export class TableScene {
     m.scale.set(w, d, 1)
     m.position.set(x, 0.004, z)
     return m
+  }
+
+  /** An obstacle on the table, drawn as the object its kind names. */
+  private decor(b: Block): Group {
+    switch (b.kind) {
+      case 'mug':
+        return this.mug(b)
+      case 'vase':
+        return this.vase(b)
+      case 'bowl':
+        return this.bowl(b)
+      case 'candle':
+        return this.candle(b)
+      case 'plant':
+        return this.plant(b)
+      case 'box':
+        return this.box(b)
+      default:
+        return this.books(b)
+    }
+  }
+
+  private lathe(points: [number, number][], scale: number, mat: Material): Mesh {
+    const m = new Mesh(new LatheGeometry(points.map(([x, y]) => new Vector2(x * scale, y * scale)), 48), mat)
+    m.castShadow = true
+    m.receiveShadow = true
+    return m
+  }
+
+  private ceramic(colour: string): MeshPhysicalMaterial {
+    return new MeshPhysicalMaterial({ color: colour, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.15, side: DoubleSide })
+  }
+
+  /** A glazed mug with a handle and a dark drink inside. */
+  private mug(b: Block): Group {
+    const g = new Group()
+    const r = b.hw
+    const mat = this.ceramic(b.colour)
+    const body = this.lathe([[0, 0], [0.92, 0], [1, 0.06], [1, 1.5], [0.93, 1.5], [0.93, 0.12], [0, 0.12]], r, mat)
+    const handle = new Mesh(new TorusGeometry(r * 0.42, r * 0.09, 12, 32, Math.PI), mat)
+    handle.position.set(r * 0.98, r * 0.78, 0)
+    handle.rotation.z = -Math.PI / 2
+    handle.castShadow = true
+    const drink = new Mesh(new CircleGeometry(r * 0.9, 40), new MeshPhysicalMaterial({ color: '#3b2314', roughness: 0.15, clearcoat: 1 }))
+    drink.rotation.x = -Math.PI / 2
+    drink.position.y = r * 1.3
+    g.add(this.blob(0, 0, r * 2.6, r * 2.6, 0.55), body, handle, drink)
+    g.position.set(b.x, 0, b.z)
+    g.rotation.y = (b.x * 7 + b.z * 3) % (Math.PI * 2)
+    return g
+  }
+
+  /** A tall ceramic vase with a few dried stems. */
+  private vase(b: Block): Group {
+    const g = new Group()
+    const r = b.hw
+    const body = this.lathe([[0, 0], [0.7, 0], [0.95, 0.5], [1, 1.1], [0.75, 1.9], [0.42, 2.3], [0.45, 2.5], [0.38, 2.5]], r, this.ceramic(b.colour))
+    const stem = new MeshStandardMaterial({ color: '#b39a6e', roughness: 0.8 })
+    for (let k = 0; k < 5; k++) {
+      const s2 = new Mesh(new CylinderGeometry(0.01, 0.014, r * 2.2, 6), stem)
+      s2.position.set(Math.sin(k * 1.3) * r * 0.15, r * 3.2, Math.cos(k * 1.3) * r * 0.15)
+      s2.rotation.set(Math.sin(k) * 0.25, 0, Math.cos(k * 2) * 0.25)
+      s2.castShadow = true
+      g.add(s2)
+    }
+    g.add(this.blob(0, 0, r * 2.6, r * 2.6, 0.55), body)
+    g.position.set(b.x, 0, b.z)
+    return g
+  }
+
+  /** A wide bowl with fruit. */
+  private bowl(b: Block): Group {
+    const g = new Group()
+    const r = b.hw
+    const body = this.lathe([[0, 0], [0.45, 0], [0.8, 0.18], [1, 0.5], [0.96, 0.5], [0.76, 0.22], [0, 0.12]], r, this.ceramic(b.colour))
+    const fruit = ['#e3b23c', '#c8412f', '#7fa83a', '#e07b2a']
+    for (let k = 0; k < 5; k++) {
+      const f = new Mesh(new SphereGeometry(r * 0.28, 20, 14), new MeshPhysicalMaterial({ color: fruit[k % fruit.length], roughness: 0.35, clearcoat: 0.6 }))
+      const a = k * 1.25
+      f.position.set(Math.cos(a) * r * 0.4, r * (k === 4 ? 0.62 : 0.4), Math.sin(a) * r * 0.4)
+      f.castShadow = true
+      g.add(f)
+    }
+    g.add(this.blob(0, 0, r * 2.4, r * 2.4, 0.5), body)
+    g.position.set(b.x, 0, b.z)
+    return g
+  }
+
+  /** A pillar candle on a brass dish, its flame glowing. */
+  private candle(b: Block): Group {
+    const g = new Group()
+    const r = b.hw * 0.7
+    const dish = this.lathe([[0, 0], [1.35, 0], [1.45, 0.08], [1.3, 0.1], [0, 0.06]], r, new MeshPhysicalMaterial({ color: '#cfa65a', metalness: 1, roughness: 0.25 }))
+    const wax = new Mesh(new CylinderGeometry(r, r, r * 2.6, 32), new MeshPhysicalMaterial({ color: '#f3ead8', roughness: 0.6, transmission: 0.15, thickness: 0.5 }))
+    wax.position.y = r * 1.35
+    wax.castShadow = true
+    const flame = new Mesh(new SphereGeometry(r * 0.16, 12, 8), new MeshBasicMaterial({ color: '#ffcf73' }))
+    flame.scale.y = 2.2
+    flame.position.y = r * 2.85
+    const light = new PointLight('#ffb35c', 1.2, 4, 2)
+    light.position.y = r * 3
+    g.add(this.blob(0, 0, r * 3.2, r * 3.2, 0.5), dish, wax, flame, light)
+    g.position.set(b.x, 0, b.z)
+    return g
+  }
+
+  /** A small potted plant: terracotta pot, round leaves. */
+  private plant(b: Block): Group {
+    const g = new Group()
+    const r = b.hw
+    const pot = this.lathe([[0, 0], [0.72, 0], [1, 1.1], [1.06, 1.1], [1.06, 1.25], [0.95, 1.25], [0.9, 1.15], [0, 1.15]], r, new MeshStandardMaterial({ color: '#b8613e', roughness: 0.85 }))
+    const leafMat = new MeshPhysicalMaterial({ color: '#4f8a3c', roughness: 0.45, sheen: 0.4, side: DoubleSide })
+    for (let k = 0; k < 9; k++) {
+      const leaf = new Mesh(new SphereGeometry(r * 0.42, 14, 10), leafMat)
+      const a = k * 2.4
+      leaf.scale.set(1, 0.35, 0.6)
+      leaf.position.set(Math.cos(a) * r * 0.5, r * (1.5 + (k % 3) * 0.35), Math.sin(a) * r * 0.5)
+      leaf.rotation.set(0.4 * Math.sin(k), a, 0.5)
+      leaf.castShadow = true
+      g.add(leaf)
+    }
+    g.add(this.blob(0, 0, r * 2.4, r * 2.4, 0.55), pot)
+    g.position.set(b.x, 0, b.z)
+    return g
+  }
+
+  /** A wooden box with a lid. */
+  private box(b: Block): Group {
+    const g = new Group()
+    const mat = new MeshPhysicalMaterial({ color: b.colour, roughness: 0.55, clearcoat: 0.3 })
+    const body = new Mesh(new RoundedBoxGeometry(b.hw * 2, b.h * 0.8, b.hd * 2, 2, 0.03), mat)
+    body.position.y = b.h * 0.4
+    const lid = new Mesh(new RoundedBoxGeometry(b.hw * 2 + 0.06, b.h * 0.2, b.hd * 2 + 0.06, 2, 0.03), mat)
+    lid.position.y = b.h * 0.9
+    for (const m of [body, lid]) {
+      m.castShadow = true
+      m.receiveShadow = true
+    }
+    g.add(this.blob(0, 0, b.hw * 2.4, b.hd * 2.4, 0.5), body, lid)
+    g.position.set(b.x, 0, b.z)
+    return g
   }
 
   /** A pile of two hardback books, cloth covers and cream page edges. */
@@ -342,11 +511,23 @@ export class TableScene {
 
   private frame(): void {
     if (!this.level) return
-    const { hw, hd } = this.level
+    // Frame what is on the table (start, bells, obstacles) with a margin, not the whole play area.
+    const L = this.level
+    const xs = [L.start.x, ...L.bells.map((b) => b.x), ...L.blocks.flatMap((b) => [b.x - b.hw, b.x + b.hw])]
+    const zs = [L.start.z, ...L.bells.map((b) => b.z), ...L.blocks.flatMap((b) => [b.z - b.hd, b.z + b.hd])]
+    const x0 = Math.max(-L.hw, Math.min(...xs) - 1.1)
+    const x1 = Math.min(L.hw, Math.max(...xs) + 1.1)
+    const z0 = Math.max(-L.hd, Math.min(...zs) - 1.1)
+    const z1 = Math.min(L.hd, Math.max(...zs) + 1.1)
+    this.look.set((x0 + x1) / 2, 0, (z0 + z1) / 2 + 0.3)
+    const hw = (x1 - x0) / 2
+    const hd = (z1 - z0) / 2
+    const cx = this.look.x
+    const cz = this.look.z - 0.3
     const aspect = this.width / this.height
     this.camera.aspect = aspect
     this.camera.fov = aspect < 1 ? 42 : 32
-    const corners = [new Vector3(-hw, 0, -hd), new Vector3(hw, 0, -hd), new Vector3(-hw, 0, hd), new Vector3(hw, 0, hd), new Vector3(-hw, 0.8, -hd), new Vector3(hw, 0.8, -hd)]
+    const corners = [new Vector3(cx - hw, 0, cz - hd), new Vector3(cx + hw, 0, cz - hd), new Vector3(cx - hw, 0, cz + hd), new Vector3(cx + hw, 0, cz + hd), new Vector3(cx - hw, 0.8, cz - hd), new Vector3(cx + hw, 0.8, cz - hd)]
     let d = 6
     const top = aspect < 1 ? 0.72 : 0.8
     const bottom = aspect < 1 ? -0.7 : -0.8

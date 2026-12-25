@@ -30,8 +30,9 @@ export interface Block {
   hd: number
   h: number
   colour: string
-  /** How it is drawn: a toy house (default) or a pile of books. */
-  kind?: 'house' | 'books'
+  /** How it is drawn. Round ones (mug, vase, bowl, candle, plant) use hw as their radius. */
+  kind?: 'books' | 'box' | 'mug' | 'vase' | 'bowl' | 'candle' | 'plant'
+  round?: boolean
 }
 
 export interface Level {
@@ -82,7 +83,7 @@ export type Blocked = 'edge' | 'block' | 'bell' | 'domino' | null
 export function blockedAt(level: Level, dominoes: readonly Domino[], p: Vec, ignore: ReadonlySet<number>): Blocked {
   if (Math.abs(p.x) > level.hw - EDGE || Math.abs(p.z) > level.hd - EDGE) return 'edge'
   for (const b of level.blocks) {
-    if (Math.abs(p.x - b.x) < b.hw + 0.28 && Math.abs(p.z - b.z) < b.hd + 0.28) return 'block'
+    if (b.round ? dist(p, b) < b.hw + 0.28 : Math.abs(p.x - b.x) < b.hw + 0.28 && Math.abs(p.z - b.z) < b.hd + 0.28) return 'block'
   }
   for (const b of level.bells) if (dist(p, b) < BELL_RADIUS + 0.18) return 'bell'
   for (let i = 0; i < dominoes.length; i++) {

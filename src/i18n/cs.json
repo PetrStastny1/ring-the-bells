@@ -23,5 +23,7 @@
   "undo": "Zpět",
   "push": "Strčit",
   "back": "Zpět",
-  "replay": "Záznam"
+  "replay": "Záznam",
+  "levels": "Úrovně",
+  "newWorld": "Nový stůl"
 }

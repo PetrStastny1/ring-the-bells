@@ -1,6 +1,6 @@
 // Screens, HUD and input. Owns the game state; the scene only draws it.
 import { anchorAt, Stroke, stars, type Domino, type Level, type Vec } from '../game/logic/board.ts'
-import { LEVELS } from '../game/logic/levels.ts'
+import { LEVELS, PER_WORLD, WORLDS, solutionDominoes } from '../content/campaign.ts'
 import { FALL_TIME, topple, type Topple } from '../game/logic/topple.ts'
 import { TableScene } from '../render/scene.ts'
 import * as sound from '../audio.ts'
@@ -68,6 +68,9 @@ export class App {
     window.addEventListener('resize', () => this.resize())
     this.resize()
     this.showTitle()
+    // ?level=N (captures and tests) opens that level straight away.
+    const direct = Number(new URLSearchParams(location.search).get('level'))
+    if (direct >= 1 && direct <= LEVELS.length) this.start(direct - 1)
     // ?capture: the clock only moves when a recording script steps it (videos at an even frame rate).
     const capture = import.meta.env.DEV && new URLSearchParams(location.search).has('capture')
     let last = performance.now()
@@ -83,6 +86,14 @@ export class App {
       state: () => ({ phase: this.phase, level: this.level.id, placed: this.dominoes.length - 1, rung: [...this.rung], paused: this.paused }),
       screen: (p: Vec) => this.scene.toScreen(p),
       advance: (dt: number) => this.tick(dt),
+      // Captures: stand the first n dominoes of the solver's row (the network grows the way a player builds it).
+      placeSolution: (n: number) => {
+        if (this.phase !== 'build') return
+        this.dominoes = solutionDominoes(LEVELS[this.li]).slice(0, n + 1)
+        this.strokes = [1]
+        this.scene.sync(this.dominoes)
+        this.updateHud()
+      },
       debugView: (r: number, y: number, p: number, b: number) => this.scene.debugView(r, y, p, b),
     }
   }
@@ -118,22 +129,58 @@ export class App {
     }
     wrap.appendChild(logo)
     wrap.appendChild(el('p', 'tagline', t('tagline')))
-    const next = Math.min(LEVELS.length - 1, LEVELS.findIndex((l) => !this.save.stars[l.id]) === -1 ? LEVELS.length - 1 : LEVELS.findIndex((l) => !this.save.stars[l.id]))
-    wrap.appendChild(button('btn big primary', `${icon('play', 28)}<span>${t('play')}</span>`, t('play'), () => this.start(next)))
-    const levels = el('div', 'level-row')
-    LEVELS.forEach((l, i) => {
-      const open = i === 0 || !!this.save.stars[LEVELS[i - 1].id]
-      const got = this.save.stars[l.id] ?? 0
-      const b = button(`level-tile${open ? '' : ' locked'}`, `<b>${l.id}</b><span class="mini-stars">${[0, 1, 2].map((k) => `<i class="${k < got ? 'on' : ''}">${icon('star', 14)}</i>`).join('')}</span>${open ? '' : `<em>${icon('lock', 18)}</em>`}`, t('level', { n: l.id }), () => open && this.start(i))
-      b.disabled = !open
-      levels.appendChild(b)
-    })
-    wrap.appendChild(levels)
+    const firstOpen = LEVELS.findIndex((l) => !this.save.stars[l.id])
+    const next = firstOpen < 0 ? LEVELS.length - 1 : firstOpen
+    const world = WORLDS[Math.floor(next / PER_WORLD)]
+    wrap.appendChild(button('btn big primary', `${icon('play', 28)}<span>${t('level', { n: next + 1 })}</span>`, t('play'), () => this.start(next)))
+    wrap.appendChild(el('p', 'world-line', `${getLang() === 'cs' ? world.nameCs : world.nameEn} · ${this.starTotal()} ${icon('star', 16)}`))
+    wrap.appendChild(button('btn', `${icon('house', 22)}<span>${t('levels')}</span>`, t('levels'), () => this.openLevels(Math.floor(next / PER_WORLD))))
     const bar = el('div', 'title-bar')
     bar.appendChild(el('div', 'coin-pill', `${icon('coins', 20)}<span>${this.save.coins}</span>`))
     bar.appendChild(button('btn round', icon('settings', 24), t('settings'), () => this.openSettings()))
     this.ui.appendChild(bar)
     this.ui.appendChild(wrap)
+  }
+
+  private starTotal(): number {
+    return Object.values(this.save.stars).reduce((a, b) => a + b, 0)
+  }
+
+  /** A level opens once the one before it is won. */
+  private isOpen(i: number): boolean {
+    return i === 0 || !!this.save.stars[LEVELS[i - 1].id]
+  }
+
+  /** The level map: one tab per world, twenty tiles each. */
+  private openLevels(w: number): void {
+    const sheet = this.openSheet(t('levels'))
+    sheet.classList.add('wide')
+    const tabs = el('div', 'world-tabs')
+    const grid = el('div', 'level-grid')
+    const draw = (wi: number) => {
+      tabs.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === wi))
+      grid.innerHTML = ''
+      for (let k = 0; k < PER_WORLD; k++) {
+        const i = wi * PER_WORLD + k
+        if (!LEVELS[i]) break
+        const open = this.isOpen(i)
+        const got = this.save.stars[LEVELS[i].id] ?? 0
+        const b = button(`level-tile${open ? '' : ' locked'}`, `<b>${i + 1}</b><span class="mini-stars">${[0, 1, 2].map((s2) => `<i class="${s2 < got ? 'on' : ''}">${icon('star', 12)}</i>`).join('')}</span>${open ? '' : `<em>${icon('lock', 16)}</em>`}`, t('level', { n: i + 1 }), () => {
+          if (!open) return
+          this.closeSheet()
+          this.start(i)
+        })
+        b.disabled = !open
+        grid.appendChild(b)
+      }
+    }
+    WORLDS.forEach((wd, wi) => {
+      const done = LEVELS.slice(wi * PER_WORLD, (wi + 1) * PER_WORLD).filter((l) => this.save.stars[l.id]).length
+      tabs.appendChild(button('world-tab', `<b>${wi + 1}</b><span>${getLang() === 'cs' ? wd.nameCs : wd.nameEn}</span><small>${done}/${PER_WORLD}</small>`, getLang() === 'cs' ? wd.nameCs : wd.nameEn, () => draw(wi)))
+    })
+    sheet.append(tabs, grid)
+    draw(w)
+    tabs.children[w]?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }
 
   private start(i: number): void {
@@ -151,10 +198,14 @@ export class App {
     this.strokes = []
     this.result = null
     this.rung.clear()
-    this.scene.setLevel(this.level)
+    const lv = LEVELS[i]
+    this.scene.setLevel(this.level, { room: lv.world, table: WORLDS[lv.world - 1]?.table ?? 'oak' })
     this.scene.sync(this.dominoes)
-    this.tutorialDone = !hint || !this.level.hint || !!this.save.stars[this.level.id]
-    this.scene.showHint(this.tutorialDone ? null : (this.level.hint ?? null))
+    // The first table teaches itself: a hand traces the solver's row.
+    const hintPath = i === 0 ? [{ x: this.level.start.x, z: this.level.start.z }, ...LEVELS[0].solution.filter((_, k) => k % 3 === 2)] : null
+    this.level.hint = hintPath ?? undefined
+    this.tutorialDone = !hint || !hintPath || !!this.save.stars[this.level.id]
+    this.scene.showHint(this.tutorialDone ? null : hintPath)
   }
 
   private buildHud(): void {

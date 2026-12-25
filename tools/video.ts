@@ -2,7 +2,7 @@
 // Usage: node tools/video.ts <baseUrl> <outDir> <level> [width height]   (then ffmpeg the frames)
 import { chromium } from '@playwright/test'
 import { mkdirSync, rmSync } from 'node:fs'
-import { SOLUTIONS } from '../src/game/logic/solutions.ts'
+import { LEVELS } from '../src/content/campaign.ts'
 
 const [base = 'http://127.0.0.1:43661/', out = '/tmp/tt-video', lv = '2', w = '390', h = '844'] = process.argv.slice(2)
 rmSync(out, { recursive: true, force: true })
@@ -22,27 +22,18 @@ const shoot = async (n: number, dt = 1 / 30) => {
   }
 }
 await shoot(20)
-await page.locator('.level-tile').nth(Number(lv) - 1).click()
+await page.goto(`${base}?capture&level=${lv}`)
+await page.waitForFunction(() => 'topple' in window)
 await shoot(15)
 // Draw each stroke over a few frames, the way a finger would.
-for (const stroke of SOLUTIONS[Number(lv) - 1]) {
-  const pts = []
-  for (const p of stroke) pts.push(await page.evaluate((q) => (window as any).topple.screen(q), p))
-  await page.mouse.move(pts[0].x, pts[0].y)
-  await page.mouse.down()
-  let k = 0
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1]
-    const b = pts[i]
-    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 6)
-    for (let j = 1; j <= n; j++) {
-      await page.mouse.move(a.x + ((b.x - a.x) * j) / n, a.y + ((b.y - a.y) * j) / n)
-      if (++k % 3 === 0) await shoot(1)
-    }
-  }
-  await page.mouse.up()
-  await shoot(8)
+// Stand the solver's row a few dominoes per frame, the way a finger would.
+const total = LEVELS[Number(lv) - 1].solution.length
+for (let n = 1; n <= total; n++) {
+  await page.evaluate((k) => (window as any).topple.placeSolution(k), n)
+  if (n % 2 === 0 || n === total) await shoot(1)
 }
+await shoot(8)
+
 await shoot(10)
 await page.locator('.btn.push').click()
 for (let i = 0; i < 400; i++) {

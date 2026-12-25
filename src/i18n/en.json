@@ -23,5 +23,7 @@
   "undo": "Undo",
   "push": "Push",
   "back": "Back",
-  "replay": "Replay"
+  "replay": "Replay",
+  "levels": "Levels",
+  "newWorld": "New table"
 }
