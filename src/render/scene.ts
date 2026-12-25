@@ -181,6 +181,27 @@ function marbleTexture(): Texture {
   return t
 }
 
+/** White glowing border on black (each face of a domino gets its own frame), with a faint glow inside. */
+function neonEdgeTexture(): Texture {
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 256
+  const g = c.getContext('2d')!
+  g.fillStyle = '#000'
+  g.fillRect(0, 0, 128, 256)
+  g.shadowColor = '#fff'
+  g.shadowBlur = 18
+  g.strokeStyle = '#fff'
+  g.lineWidth = 12
+  g.strokeRect(6, 6, 116, 244)
+  g.shadowBlur = 0
+  g.fillStyle = 'rgba(255,255,255,0.12)'
+  g.fillRect(20, 20, 88, 216)
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  return t
+}
+
 /** The dominoes' materials for a skin: a row cycles through them three at a time. */
 function dominoMaterials(skin: DominoSkin, painted: Material[]): Material[] {
   const lacquer = (color: string, extra: Partial<MeshPhysicalMaterialParameters> = {}) => new MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1, ...extra })
@@ -198,7 +219,11 @@ function dominoMaterials(skin: DominoSkin, painted: Material[]): Material[] {
     case 'gold':
       return ['#ffd27a', '#f5c25a'].map((c) => new MeshPhysicalMaterial({ color: c, metalness: 1, roughness: 0.14, envMapIntensity: 1.6, emissive: '#6b4a10', emissiveIntensity: 0.35 }))
     case 'neon':
-      return ['#ff3df2', '#3dfcff', '#a6ff3d', '#ffd23d'].map((c) => new MeshPhysicalMaterial({ color: '#141418', emissive: c, emissiveIntensity: 1.5, roughness: 0.4, clearcoat: 0.6 }))
+    {
+      // A dark glossy body with glowing tubes along every edge, so the shape reads on any table.
+      const edges = neonEdgeTexture()
+      return ['#ff3df2', '#3dfcff', '#a6ff3d', '#ffd23d'].map((c) => new MeshPhysicalMaterial({ color: new Color(c).multiplyScalar(0.12), emissive: c, emissiveMap: edges, emissiveIntensity: 2.6, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }))
+    }
     default:
       return painted
   }
