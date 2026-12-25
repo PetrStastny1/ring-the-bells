@@ -60,6 +60,8 @@ export class App {
   private dailyDay: number | null = null
   /** Levels won since the last between-levels ad. */
   private sinceAd = 0
+  /** Set while Next waits for its ad. */
+  private leaving = false
 
   constructor(root: HTMLElement, platform: Platform) {
     this.platform = platform
@@ -367,6 +369,8 @@ export class App {
       this.showTitle()
     }))
     sheet.appendChild(list)
+    // Mouse and keyboard on a computer: the controls a touch screen does not need.
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) sheet.appendChild(el('p', 'controls-hint', t('desktopControls')))
   }
 
   private openSheet(title: string): HTMLElement {
@@ -554,11 +558,16 @@ export class App {
 
   /** On to the next level, with a short portal ad every third win (none on CrazyGames before Full Launch). */
   private async next(): Promise<void> {
+    // One tap only: a second tap while the ad loads must not skip a level or start a second break.
+    if (this.leaving) return
+    this.leaving = true
+    this.ui.querySelectorAll<HTMLButtonElement>('.result button').forEach((b) => (b.disabled = true))
     // Poki decides how often an ad may play, so it is offered at every Next; elsewhere every third win.
     if (this.platform.adsEnabled && (this.platform.name === 'poki' || this.sinceAd >= 3)) {
       this.sinceAd = 0
       await this.platform.midgame({ started: () => sound.setSound(false), ended: () => sound.setSound(this.save.sound && !this.platform.forcedMute()) })
     }
+    this.leaving = false
     this.start(this.li + 1)
   }
 

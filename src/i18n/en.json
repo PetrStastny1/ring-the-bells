@@ -56,5 +56,6 @@
   "skin_rose": "Rose gold",
   "skin_black": "Black chrome",
   "syncApart": "The tied bells must ring together",
-  "wrongColour": "A bell was rung by the wrong colour"
+  "wrongColour": "A bell was rung by the wrong colour",
+  "desktopControls": "Drag to draw · right mouse turns the view · wheel zooms · Space push · Z undo · R restart · Esc pause"
 }

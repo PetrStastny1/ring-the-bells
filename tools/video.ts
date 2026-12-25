@@ -30,7 +30,8 @@ await shoot(15)
 const total = LEVELS[Number(lv) - 1].solution.length
 for (let n = 1; n <= total; n++) {
   await page.evaluate((k) => (window as any).topple.placeSolution(k), n)
-  if (n % 2 === 0 || n === total) await shoot(1)
+  // One domino every two frames: the row grows at a finger's pace, not in a blink.
+  await shoot(2)
 }
 await shoot(8)
 

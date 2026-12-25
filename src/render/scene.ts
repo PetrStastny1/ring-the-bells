@@ -615,11 +615,11 @@ export class TableScene {
   private glass(b: Block): Group {
     const g = new Group()
     const r = b.hw
-    const mat = new MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transmission: 1, thickness: 0.05, ior: 1.5, transparent: true, opacity: 0.6, side: DoubleSide })
+    const mat = new MeshPhysicalMaterial({ color: '#eaf6ff', roughness: 0.04, transmission: 0.85, thickness: 0.08, ior: 1.5, transparent: true, opacity: 0.75, side: DoubleSide, clearcoat: 1, specularIntensity: 1, emissive: '#cfe6ff', emissiveIntensity: 0.18 })
     const body = this.lathe([[0, 0], [0.9, 0], [0.9, 0.04], [0.12, 0.08], [0.1, 1.2], [0.5, 1.45], [0.95, 2.0], [1.0, 2.9], [0.97, 2.9], [0.92, 2.05]], r, mat)
     body.castShadow = false
     const wine = this.lathe([[0, 1.62], [0.55, 1.62], [0.8, 1.95], [0.86, 2.2], [0, 2.2]], r, new MeshPhysicalMaterial({ color: '#7a1022', roughness: 0.1, transmission: 0.4, transparent: true, opacity: 0.85 }))
-    const ring = new Mesh(new RingGeometry(r + FRAGILE_CLEAR - 0.06, r + FRAGILE_CLEAR, 64), new MeshBasicMaterial({ color: '#e0523f', transparent: true, opacity: 0.35, depthWrite: false }))
+    const ring = new Mesh(new RingGeometry(r + FRAGILE_CLEAR - 0.06, r + FRAGILE_CLEAR, 64), new MeshBasicMaterial({ color: '#e0523f', transparent: true, opacity: 0.55, depthWrite: false }))
     ring.rotation.x = -Math.PI / 2
     ring.position.y = 0.006
     g.add(this.blob(0, 0, r * 2.4, r * 2.4, 0.35), ring, body, wine)
