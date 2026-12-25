@@ -84,3 +84,16 @@ for name, kind in (('diff', 'colour'), ('rough', 'linear'), ('nor_gl', 'linear')
     img = to8(a)
     im = Image.fromarray(img).resize((1024, 1024), Image.LANCZOS)
     im.save(f'{out}/oak_{name}.jpg', quality=88)
+
+# The room behind the table: an AI-generated dining room (Meshy, owner's Pro plan), the table at its foot cut
+# away, softened, and mirrored at both sides so the curved backdrop never shows an edge.
+from PIL import ImageFilter, ImageOps
+room = Image.open(f'{src}/interior.png').convert('RGB')
+w, h = room.size
+room = room.crop((0, 0, w, int(h * 0.8))).filter(ImageFilter.GaussianBlur(2.5))
+wide = Image.new('RGB', (room.width * 3, room.height))
+wide.paste(ImageOps.mirror(room), (0, 0))
+wide.paste(room, (room.width, 0))
+wide.paste(ImageOps.mirror(room), (room.width * 2, 0))
+wide.save(f'{out}/backdrop.jpg', quality=85)
+print('backdrop', wide.size)

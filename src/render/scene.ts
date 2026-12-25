@@ -6,6 +6,7 @@ import {
   CanvasTexture,
   CircleGeometry,
   Color,
+  BackSide,
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
@@ -47,12 +48,13 @@ import roomJpg from '../assets/room.jpg?url'
 import oakDiff from '../assets/oak_diff.jpg?url'
 import oakRough from '../assets/oak_rough.jpg?url'
 import oakNor from '../assets/oak_nor_gl.jpg?url'
+import backdropJpg from '../assets/backdrop.jpg?url'
 
 const THICK = 0.16
 const WIDE = 0.5
 /** The table runs this far past the play area on every side. */
 const RIM_X = 16
-const RIM_Z = 9
+const RIM_Z = 13
 
 function rng(seed: number): () => number {
   let s = seed >>> 0
@@ -198,6 +200,18 @@ export class TableScene {
     this.scene.environmentRotation.y = 0
     // The photo is soft anyway: a little blur reads as depth of field and hides its pixels.
     this.scene.backgroundBlurriness = 0.06
+    // The room behind the table: a softened photo on a wide curved backdrop (three mirrored copies, so no edge
+    // shows while the view turns). The HDRI still lights the scene and fills what the backdrop does not cover.
+    const back = tex.load(backdropJpg)
+    back.colorSpace = SRGBColorSpace
+    const R = 42
+    const arc = 1.25 * 3
+    const tall = (R * 1.25) / (1376 / 614)
+    const backdrop = new Mesh(new CylinderGeometry(R, R, tall, 96, 1, true, Math.PI - arc / 2, arc), new MeshBasicMaterial({ map: back, side: BackSide, toneMapped: false }))
+    backdrop.position.y = tall / 2 - 13
+    back.wrapS = RepeatWrapping
+    back.repeat.x = -1
+    this.scene.add(backdrop)
     const pmrem = new PMREMGenerator(this.renderer)
     new HDRLoader().load(roomHdr, (hdr) => {
       hdr.mapping = EquirectangularReflectionMapping
@@ -376,7 +390,7 @@ export class TableScene {
 
   orbit(dx: number, dy: number): void {
     if (this.follow) return
-    this.yaw -= dx * 0.006
+    this.yaw = Math.max(-0.9, Math.min(0.9, this.yaw - dx * 0.006))
     this.pitch = Math.max(0.3, Math.min(1.32, this.pitch + dy * 0.004))
     this.applyOrbit()
   }
