@@ -104,7 +104,7 @@ export function topple(level: Level, dominoes: readonly Domino[], first = 0): To
       const along = Math.max(0, Math.min(reach, (b.x - d.x) * ex + (b.z - d.z) * ez))
       const px = d.x + ex * along
       const pz = d.z + ez * along
-      if (Math.hypot(b.x - px, b.z - pz) <= BELL_RADIUS + 0.06 && along > 0.25) at = Math.min(at, fi.start + FALL_TIME * 0.8)
+      if (Math.hypot(b.x - px, b.z - pz) <= BELL_RADIUS + 0.3 && along > 0.1) at = Math.min(at, fi.start + FALL_TIME * 0.8)
     }
     if (Number.isFinite(at)) rings.push({ bell: bi, at })
   })

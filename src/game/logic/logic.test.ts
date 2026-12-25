@@ -58,3 +58,16 @@ test('stars follow the par', () => {
   assert.equal(stars(level, level.par + 4), 2)
   assert.equal(stars(level, level.par + 5), 1)
 })
+
+test('a row drawn roughly towards a bell still rings it (the last domino turns to face it)', () => {
+  const level = LEVELS[0]
+  const bell = level.bells[0]
+  for (const off of [-0.45, 0, 0.45]) {
+    const ds: Domino[] = [{ ...level.start }]
+    // Aim past the side of the bell; the finger keeps going beyond it.
+    const tx = bell.x + off * Math.cos(level.start.a + Math.PI / 2)
+    const tz = bell.z + off * Math.sin(level.start.a + Math.PI / 2)
+    drawStroke(level, ds, [{ x: level.start.x, z: level.start.z }, { x: tx, z: tz }, { x: tx + (tx - level.start.x) * 0.3, z: tz + (tz - level.start.z) * 0.3 }], 0, () => 99)
+    assert.ok(topple(level, ds).allRung, `offset ${off}`)
+  }
+})

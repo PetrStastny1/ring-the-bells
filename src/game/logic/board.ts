@@ -61,7 +61,7 @@ export const PUSH_CONE = (55 * Math.PI) / 180
 export const STEP_TURN = (34 * Math.PI) / 180
 /** A branch may leave a domino at most this far off its facing. */
 export const BRANCH_TURN = (48 * Math.PI) / 180
-export const BELL_RADIUS = 0.42
+export const BELL_RADIUS = 0.5
 const MIN_GAP = 0.36
 const EDGE = 0.35
 
@@ -131,6 +131,16 @@ export class Stroke {
     this.lastIndex = anchor
   }
 
+  private aimAtBell(): void {
+    const last = this.dominoes[this.lastIndex]
+    if (last.stroke < 0) return
+    let best: Bell | null = null
+    for (const b of this.level.bells) if (!best || dist(b, last) < dist(best, last)) best = b
+    if (!best || dist(best, last) > H + BELL_RADIUS) return
+    const want = Math.atan2(best.z - last.z, best.x - last.x)
+    if (Math.abs(angleDiff(want, last.a)) < (60 * Math.PI) / 180) last.a = want
+  }
+
   /** Feed the finger position; returns the dominoes placed by this call. */
   extend(p: Vec): Domino[] {
     const out: Domino[] = []
@@ -157,6 +167,8 @@ export class Stroke {
       if (blocked) {
         // A branch that cannot leave yet just waits for the finger to swing clear of the row.
         if (this.placed.length === 0 && blocked === 'domino' && far < REACH * 2.5) break
+        // Reaching a bell: the last domino turns to face it, so the row always strikes it.
+        if (blocked === 'bell') this.aimAtBell()
         this.stopped = blocked
         break
       }

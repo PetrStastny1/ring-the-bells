@@ -318,6 +318,8 @@ export class TableScene {
   private bell(b: Bell): void {
     const group = new Group()
     group.position.set(b.x, 0, b.z)
+    // Bigger than a real desk bell, so it reads from the building view.
+    group.scale.setScalar(1.35)
     const glow = new Mesh(new RingGeometry(0.5, 0.56, 64), new MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.4, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }))
     glow.rotation.x = -Math.PI / 2
     glow.position.y = 0.006
@@ -352,7 +354,7 @@ export class TableScene {
       this.placeOrbit(d, -0.12, 0.66)
       const fits = corners.every((c) => {
         const p = c.clone().project(this.camera)
-        return Math.abs(p.x) < 0.96 && p.y < top && p.y > bottom
+        return Math.abs(p.x) < 1.0 && p.y < top && p.y > bottom
       })
       if (fits) break
       d += 0.12
@@ -604,6 +606,7 @@ export class TableScene {
     }
     const u = this.bokeh.uniforms as Record<string, { value: number }>
     u.focus.value += (this.focus - u.focus.value) * Math.min(1, dt * 6)
+    u.aperture.value += ((this.follow ? 0.0016 : 0.0005) - u.aperture.value) * Math.min(1, dt * 4)
     this.composer.render(dt)
   }
 }
