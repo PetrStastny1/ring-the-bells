@@ -78,9 +78,11 @@ export class App {
     this.bindInput()
     window.addEventListener('resize', () => this.resize())
     this.resize()
-    this.showTitle()
-    // ?level=N (captures and tests) opens that level straight away.
-    const direct = Number(new URLSearchParams(location.search).get('level'))
+    // A new player lands straight in the first level (no title screen); a returning one sees the menu.
+    if (Object.keys(this.save.stars).length === 0) this.start(0)
+    else this.showTitle()
+    // ?level=N (captures and tests, dev builds only) opens that level straight away.
+    const direct = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('level')) : 0
     if (direct >= 1 && direct <= LEVELS.length) this.start(direct - 1)
     // ?capture: the clock only moves when a recording script steps it (videos at an even frame rate).
     const capture = import.meta.env.DEV && new URLSearchParams(location.search).has('capture')
@@ -92,8 +94,8 @@ export class App {
       requestAnimationFrame(loop)
     }
     requestAnimationFrame(loop)
-    // Test hook: drives the game from Playwright without touching the rules.
-    ;(window as unknown as { topple: unknown }).topple = {
+    // Test hook (dev builds only): drives the game from Playwright without touching the rules.
+    if (import.meta.env.DEV) (window as unknown as { topple: unknown }).topple = {
       state: () => ({ phase: this.phase, level: this.level.id, placed: this.used(), rung: [...this.rung], paused: this.paused }),
       screen: (p: Vec) => this.scene.toScreen(p),
       advance: (dt: number) => this.tick(dt),
@@ -286,7 +288,8 @@ export class App {
 
   private start(i: number, daily: number | null = null): void {
     this.dailyDay = daily
-    this.platform.gameplayStart()
+    // Gameplay starts for the portal at the player's first touch on the table, not when the level loads.
+    this.platform.gameplayStop()
     this.clearUi()
     this.loadLevel(i, true)
     this.buildHud()
@@ -346,6 +349,7 @@ export class App {
   private pause(): void {
     if (this.phase === 'title' || this.sheet) return
     this.paused = true
+    this.platform.gameplayStop()
     const sheet = this.openSheet(t('paused'))
     const list = el('div', 'sheet-buttons')
     list.appendChild(button('btn primary', `${icon('play', 22)}<span>${t('resume')}</span>`, t('resume'), () => this.closeSheet()))
@@ -451,6 +455,7 @@ export class App {
   private go(): void {
     if (this.phase !== 'build' || this.used() < 1) return
     sound.unlockAudio()
+    this.platform.gameplayStart()
     this.result = topple(this.level, this.dominoes)
     this.scene.play(this.result, this.dominoes, true)
     this.fallClock = 0
@@ -668,6 +673,7 @@ export class App {
     }, { passive: false })
     canvas.addEventListener('pointerdown', (e) => {
       sound.unlockAudio()
+      if (this.phase === 'build' && !this.sheet) this.platform.gameplayStart()
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
       canvas.setPointerCapture(e.pointerId)
       if (touches.size === 2 || e.button === 2) {

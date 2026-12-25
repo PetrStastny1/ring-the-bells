@@ -11,7 +11,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 const tall = Number(w) < Number(h)
 const page = await browser.newPage({ viewport: { width: Number(w), height: Number(h) }, deviceScaleFactor: tall ? 2 : 1 })
 page.on('pageerror', (e) => console.log('pageerror:', e.message))
-await page.addInitScript(() => localStorage.setItem('topple-town/save', JSON.stringify({ v: 1, stars: { 1: 3, 2: 3 }, coins: 120, sound: true, lang: 'cs' })))
+await page.addInitScript(() => localStorage.setItem('ring-the-bells/save', JSON.stringify({ v: 1, stars: { 1: 3, 2: 3 }, coins: 120, sound: true, lang: process.env.LANG_CODE ?? 'en' })))
 await page.goto(`${base}?capture`)
 await page.waitForFunction(() => 'topple' in window)
 let frame = 0
@@ -21,7 +21,7 @@ const shoot = async (n: number, dt = 1 / 30) => {
     await page.screenshot({ path: `${out}/${String(frame++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 85 })
   }
 }
-await shoot(20)
+if (!process.env.SKIP_TITLE) await shoot(20)
 await page.goto(`${base}?capture&level=${lv}`)
 await page.waitForFunction(() => 'topple' in window)
 await shoot(15)

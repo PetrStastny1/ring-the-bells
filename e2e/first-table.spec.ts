@@ -9,8 +9,8 @@ test('the first table: draw the row, push, every toy goes off and the win card s
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
   await page.waitForFunction(() => 'topple' in window)
-  await expect(page.getByRole('button', { name: /Play|Hrát/ })).toBeVisible()
-  await page.getByRole('button', { name: /Play|Hrát/ }).click()
+  // A new player lands straight in the first level.
+  await expect(page.locator('.title-screen')).toHaveCount(0)
   await expect(page.locator('.brick-pill')).toBeVisible()
   await expect(page.getByRole('button', { name: /Paused|Pauza/ })).toBeVisible()
   const pts = []
@@ -34,7 +34,6 @@ test('the first table: draw the row, push, every toy goes off and the win card s
 
 test('pause opens a menu with resume, settings and main menu', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: /Play|Hrát/ }).click()
   await page.getByRole('button', { name: /Paused|Pauza/ }).click()
   await expect(page.locator('.sheet')).toBeVisible()
   await page.getByRole('button', { name: /Main menu|Hlavní menu/ }).click()

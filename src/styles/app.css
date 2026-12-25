@@ -162,4 +162,18 @@ canvas { display: block; position: absolute; inset: 0; }
 .chest-coins, .chest-skin { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
 .chest-skin .swatch { height: 26px; transform: scale(0.7); transform-origin: left center; margin-right: -10px; }
 @keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg) scale(1.1); } 50% { transform: rotate(10deg) scale(1.1); } 75% { transform: rotate(-6deg); } }
-.btn.ad { margin: 10px auto 0; background: linear-gradient(180deg, #4fb3a9, #2d7d75); box-shadow: 0 4px 0 #1d524d, 0 8px 18px rgba(0, 0, 0, 0.35); }
+.btn.ad { margin: 10px auto 0; background: linear-gradient(180deg, #8a5cd6, #5e3aa8); box-shadow: 0 4px 0 #3d2470, 0 8px 18px rgba(0, 0, 0, 0.35); }
+
+/* Short landscape frames (portal iframes from 640x360): the logo on one line, the menu tighter. */
+@media (max-height: 620px) and (min-aspect-ratio: 1/1) {
+  .title-screen { gap: 10px; transform: translate(-50%, -50%); width: min(92vw, 640px); }
+  .logo { flex-direction: row; flex-wrap: nowrap; gap: 0.3em; font-size: clamp(22px, 6.2vh, 40px); }
+  .tagline { font-size: 14px; padding: 6px 14px; }
+  .btn.big { font-size: 20px; padding: 10px 34px; }
+  .title-row { gap: 8px; }
+  .btn.daily { min-width: 0; padding: 8px 14px; }
+  .title-screen .btn { padding-top: 8px; padding-bottom: 8px; }
+}
+@media (max-height: 420px) and (min-aspect-ratio: 1/1) {
+  .tagline, .world-line { display: none; }
+}

@@ -862,8 +862,8 @@ export class TableScene {
     const corners: Vector3[] = []
     for (const y of [0, 0.7]) for (const x of [x0, x1]) for (const z of [z0, z1]) corners.push(new Vector3(x, y, z))
     const pitch = aspect < 1 ? 0.62 : 0.66
-    const top = aspect < 1 ? 0.7 : 0.8
-    const bottom = aspect < 1 ? -0.66 : -0.8
+    const top = aspect < 1 ? 0.7 : this.height < 500 ? 0.5 : 0.62
+    const bottom = aspect < 1 ? -0.66 : -0.7
     const fit = (yaw: number): number => {
       // Find the distance at which the box fits, then slide the aim so the box sits in the middle of the
       // allowed window (a turned view throws it off centre), and fit again.
@@ -1182,6 +1182,8 @@ export class TableScene {
       r.marble.position.copy(r.curve.getPoint(u)).add(new Vector3(0, 0.12, 0))
       r.lever.rotation.z = this.fallTime >= start ? -0.35 : 0.35
     })
+    // Badges are for building; in the close follow shot they would fill the screen.
+    for (const b of this.badges) b.visible = !this.follow
     for (const b of this.badges) b.quaternion.copy(this.camera.quaternion).premultiply(b.parent!.getWorldQuaternion(new Quaternion()).invert())
     if (this.startRing) {
       ;(this.startRing.material as MeshBasicMaterial).opacity = this.fall ? 0 : 0.25 + 0.2 * Math.sin(t * 3.2)
