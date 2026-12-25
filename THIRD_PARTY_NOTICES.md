@@ -15,7 +15,7 @@ bamboo_veneer, black_oak_veneer, brushed_concrete, weathered_brown_planks, white
 
 ## Audio (public/audio/, all CC0)
 
-- Music `menu.mp3` (Cozy Puzzle Title), `play.mp3` (Cozy Puzzle In-Game 2), `win.mp3` and `fail.mp3` (Cozy Puzzle Jingle & Result) by MintoDog, OpenGameArt.org, CC0.
-- `bell.mp3`: "Correct Bell" by Fupi, OpenGameArt.org, CC0.
-- `star.mp3`: "Pleasing Bell Sound Effect" by Spring Spring, OpenGameArt.org, CC0.
-- `clack0–4.mp3`, `thud.mp3`: Impact Sounds by Kenney (kenney.nl), CC0.
+- Music `menu.mp3` (Cozy Puzzle Title), `play.mp3` (Cozy Puzzle In-Game 2), `win.mp3` and `fail.mp3` (Cozy Puzzle Jingle & Result) by MintoDog, OpenGameArt.org, CC0: https://opengameart.org/node/183286 (Title), https://opengameart.org/node/185146 (In-Game 2), https://opengameart.org/content/cozy-puzzle-jingle-result.
+- `bell.mp3`: "Correct Bell" by Fupi, OpenGameArt.org, CC0: https://opengameart.org/content/correct-bell
+- `star.mp3`: "Pleasing Bell Sound Effect" by Spring Spring, OpenGameArt.org, CC0: https://opengameart.org/content/pleasing-bell-sound-effect
+- `clack0–4.mp3`, `thud.mp3`: Impact Sounds by Kenney, CC0: https://kenney.nl/assets/impact-sounds
